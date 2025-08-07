@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
-import bgImg from "../images/tech-2.jpg";
+
 import AOS from "aos";
 import "aos/dist/aos.css";
 import { Signal, Wifi, BarChart3, Shield, Users, UserPlus, Building, Mail, Lock } from "lucide-react";
 
 const Register = () => {
   const [form, setForm] = useState({ 
-    name: "", 
+    username: "", 
     email: "", 
     password: "", 
     confirmPassword: "" 
@@ -43,7 +43,7 @@ const Register = () => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: form.name,
+          username: form.name,
           email: form.email,
           password: form.password,
         }),
@@ -195,7 +195,7 @@ const Register = () => {
                     <Users className="absolute left-3 top-3 w-5 h-5 text-blue-400" />
                     <input
                       type="text"
-                      name="name"
+                      username="name"
                       placeholder="Enter your full name"
                       value={form.name}
                       onChange={handleChange}

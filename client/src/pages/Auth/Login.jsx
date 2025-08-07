@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import Register from "./Register";
 import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
-import bgImg from "../images/tech-2.jpg";
+
 import AOS from "aos";
 import "aos/dist/aos.css";
 import { Route, Signal, Wifi, BarChart3, Shield, Users } from "lucide-react";
