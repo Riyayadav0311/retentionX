@@ -43,7 +43,7 @@ const Register = () => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          username: form.name,
+          username: form.username,
           email: form.email,
           password: form.password,
         }),
@@ -195,7 +195,7 @@ const Register = () => {
                     <Users className="absolute left-3 top-3 w-5 h-5 text-blue-400" />
                     <input
                       type="text"
-                      username="name"
+                      name="username"
                       placeholder="Enter your full name"
                       value={form.name}
                       onChange={handleChange}
