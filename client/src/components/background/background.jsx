@@ -7,7 +7,7 @@ import image3 from '../../assets/image3.jpg'
  export const Background = ({playStatus,heroCount}) => {
   if(playStatus){
   return (
-    <video className='background fade-in' autoPlay loop muted>
+    <video className='background video-bg fade-in' autoPlay loop muted>
       <source src={video1} type='video/mp4'/>
     </video>
   )

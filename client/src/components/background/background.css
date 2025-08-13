@@ -8,7 +8,15 @@
     z-index: -1;
     padding: 0; /* Corrected */
 }
-
+.video-bg {
+    width: 80%;         /* Shrink video width */
+    height: auto;       /* Keep correct aspect ratio */
+    left: 50%;          /* Center horizontally */
+    top: 50%;           /* Center vertically */
+    transform: translate(-50%, -50%);
+    position: fixed;    /* Still overlayed */
+    object-fit: contain;/* Avoid cropping video */
+}
 @keyframes fadeIn {
     from { opacity: 0; }
     to { opacity: 1; }

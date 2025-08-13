@@ -1,42 +1,64 @@
-.hero{
-    margin:0px 120px ;
+.hero {
+    margin: 0px 120px;
     margin-top: 100px;
-
+    position: relative; /* Needed so absolute positioning is inside hero */
 }
-.hero-text{
+
+.hero-text {
     color: #fff;
     font-size: 60px;
     font-weight: 500;
 }
 
-
-.hero-dot-play{
+.hero-dot-play {
     margin-top: 40px;
     display: flex;
     justify-content: space-between;
 }
-.hero-dots{
+
+.hero-dot-play.playing {
+    justify-content: center;
+}
+
+/* Pause/play button at bottom center */
+.hero-play.bottom-position {
+    position: fixed;
+    bottom: 20px; /* Distance from bottom edge */
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.4); /* Optional: semi-transparent for visibility */
+    padding: 10px 15px;
+    border-radius: 50px;
+}
+
+.hero-dots {
     display: flex;
     align-items: center;
     gap: 30px;
 }
-.hero-dot{
-    height:15px ;
+
+.hero-dot {
+    height: 15px;
     width: 15px;
     background-color: #fff;
     border-radius: 7.5px;
     cursor: pointer;
 }
-.hero-dot.orange{
+
+.hero-dot.orange {
     background: orangered;
 }
-.hero-play{
+
+.hero-play {
     display: flex;
     align-items: center;
     gap: 30px;
 }
-.hero-play p{
-     color: white;
-     font-size: 19px;
 
+.hero-play p {
+    color: white;
+    font-size: 19px;
 }

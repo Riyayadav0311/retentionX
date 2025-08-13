@@ -87,7 +87,9 @@ function AppContent() {
   return (
     <>
       {/* Show landing navbar only on "/" */}
-      {!hideLandingNavbar && location.pathname === "/" && <LandingNavbar />}
+   {!hideLandingNavbar && location.pathname === "/" && (
+  <LandingNavbar playStatus={playStatus} />
+)}
 
       <Routes>
         {/* Public routes */}
