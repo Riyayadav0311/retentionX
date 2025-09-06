@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Navigate, Link, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
+import { LampDesk } from "lucide-react";
 
 // Public components
 import { Background } from "./components/background/background";
@@ -18,7 +19,7 @@ import Prediction from "./pages/prediction";
 
 // Auth wrapper
 import PrivateRoute from "./PrivateRoute";
-
+import Sidebar from "./components/sidebar";
 // ------------------- Public Landing Page -------------------
 function LandingPage({ heroData, heroCount, setHeroCount, playStatus, setPlayStatus }) {
   return (
@@ -37,22 +38,43 @@ function LandingPage({ heroData, heroCount, setHeroCount, playStatus, setPlaySta
 
 // ------------------- Dashboard Layout -------------------
 function DashboardLayout() {
+  const [darkMode, setDarkMode] = useState(false);
+
+  useEffect(() => {
+    if (darkMode) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  }, [darkMode]);
+
   return (
-    <div className="min-h-screen bg-gray-100 flex flex-col">
-      {/* Blue top navbar */}
-      <nav className="bg-gradient-to-r from-slate-800 to-slate-900 text-white px-6 py-6 shadow-lg flex items-center justify-between">
-        <div className="text-2xl font-bold text-white">📡 Telecom Portal</div>
-        <div className="text-blue-200 text-sm font-medium">Monitor customer behavior and churn predictions in real-time</div>
-        <div className="space-x-4">
-  <Link to="/dashboard" className="text-blue-200 hover:text-white transition-colors duration-200 font-medium">Dashboard</Link>
-  <Link to="/customers" className="text-blue-200 hover:text-white transition-colors duration-200 font-medium">Customer Management</Link>
-  <Link to="/prediction" className="text-blue-200 hover:text-white transition-colors duration-200 font-medium">Prediction Model</Link>
-</div>
+    <div className="min-h-screen flex flex-col bg-gray-100 dark:bg-gray-800">
+      {/* Top navbar */}
+      <nav className="bg-blue-900 text-white px-6 py-4 shadow flex items-center justify-between">
+        <div className="text-xl font-bold">📡 Telecom Portal</div>
+
+        <div className="flex items-center space-x-4">
+          <Link to="/dashboard">Dashboard</Link>
+          <Link to="/customers">Customer Management</Link>
+          <Link to="/prediction">Prediction Model</Link>
+
+          {/* 🌙 Dark Mode Toggle (only in dashboard) */}
+          <button
+            onClick={() => setDarkMode(!darkMode)}
+            className="p-2 bg-white dark:bg-gray-700 rounded-full shadow-md"
+          >
+            <LampDesk
+              size={22}
+              className={darkMode ? "text-yellow-400" : "text-gray-600"}
+            />
+          </button>
+        </div>
       </nav>
 
       {/* Page Content */}
       <main className="w-full px-6 py-4">
-        <div className="w-full bg-white p-6 rounded-xl shadow-md">
+        <div className="w-full bg-white dark:bg-gray-900 text-black dark:text-white p-6 rounded-xl shadow-md">
           <Routes>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/customers" element={<Customers />} />
