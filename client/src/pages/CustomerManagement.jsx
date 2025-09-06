@@ -15,11 +15,6 @@ import {
   XCircle,
 } from 'lucide-react';
 
-// ----------------------
-// Customer form moved outside of the main component to avoid remounts
-// (helps prevent focus loss when parent re-renders).
-// It receives only the props it needs so re-renders are minimal.
-// ----------------------
 const CustomerForm = ({
   isEdit = false,
   formData,
