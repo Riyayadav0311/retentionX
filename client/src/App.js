@@ -10,6 +10,7 @@ import { Navbar as LandingNavbar } from "./components/navbar/navbar";
 import Login from "./pages/Auth/Login";
 import Register from "./pages/Auth/Register";
 
+
 // Dashboard pages
 import Dashboard from "./pages/Dashboard";
 import Customers from "./pages/customer";
@@ -39,13 +40,14 @@ function DashboardLayout() {
   return (
     <div className="min-h-screen bg-gray-100 flex flex-col">
       {/* Blue top navbar */}
-      <nav className="bg-blue-900 text-white px-6 py-4 shadow flex items-center justify-between">
-        <div className="text-xl font-bold">📡 Telecom Portal</div>
+      <nav className="bg-gradient-to-r from-slate-800 to-slate-900 text-white px-6 py-6 shadow-lg flex items-center justify-between">
+        <div className="text-2xl font-bold text-white">📡 Telecom Portal</div>
+        <div className="text-blue-200 text-sm font-medium">Monitor customer behavior and churn predictions in real-time</div>
         <div className="space-x-4">
-          <Link to="/dashboard">Dashboard</Link>
-          <Link to="/customers">Customer Management</Link>
-          <Link to="/prediction">Prediction Model</Link>
-        </div>
+  <Link to="/dashboard" className="text-blue-200 hover:text-white transition-colors duration-200 font-medium">Dashboard</Link>
+  <Link to="/customers" className="text-blue-200 hover:text-white transition-colors duration-200 font-medium">Customer Management</Link>
+  <Link to="/prediction" className="text-blue-200 hover:text-white transition-colors duration-200 font-medium">Prediction Model</Link>
+</div>
       </nav>
 
       {/* Page Content */}
@@ -61,6 +63,7 @@ function DashboardLayout() {
     </div>
   );
 }
+
 
 // ------------------- Main Content Switcher -------------------
 function AppContent() {

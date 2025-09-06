@@ -133,11 +133,7 @@ const Register = () => {
               </div>
             </div>
 
-            <div className="mt-8 p-4 bg-blue-500/10 border border-blue-400/30 rounded-lg">
-              <p className="text-blue-200 text-sm">
-                <strong className="text-blue-300">Enterprise Trial:</strong> Get 30 days of full platform access with your registration.
-              </p>
-            </div>
+           
           </div>
         </div>
 
