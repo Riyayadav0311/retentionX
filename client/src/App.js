@@ -14,7 +14,7 @@ import Register from "./pages/Auth/Register";
 
 // Dashboard pages
 import Dashboard from "./pages/Dashboard";
-import Customers from "./pages/customer";
+import CustomerManagement from "./pages/CustomerManagement";
 import Prediction from "./pages/prediction";
 
 // Auth wrapper
@@ -77,7 +77,7 @@ function DashboardLayout() {
         <div className="w-full bg-white dark:bg-gray-900 text-black dark:text-white p-6 rounded-xl shadow-md">
           <Routes>
             <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/customers" element={<Customers />} />
+            <Route path="/customers" element={<CustomerManagement />} />
             <Route path="/prediction" element={<Prediction />} />
           </Routes>
         </div>
