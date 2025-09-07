@@ -25,7 +25,6 @@ export default function Prediction() {
     supportTickets: 3,
     lastPaymentDate: '2025-08-15'
   };
-
   // Mock prediction data - replace with actual ML model API call
   const mockPrediction = {
     churnProbability: 0.87,
@@ -56,7 +55,7 @@ export default function Prediction() {
     
     try {
       // Step 1: Fetch customer data from your customer database
-      const customerResponse = await fetch(`/api/customers/${customerId}`);
+      const customerResponse = await fetch(`http://127.0.0.1:5000/api/customers/${customerId}`);
       
       // Check content type before parsing
       const contentType = customerResponse.headers.get('content-type');
@@ -79,25 +78,23 @@ export default function Prediction() {
       setCustomerData(customerData);
       
       // Step 2: Send customer data to ML model for churn prediction
-      const predictionResponse = await fetch('/api/predict/churn', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          customerId: customerData.id,
-          customerData: {
-            tenure: customerData.tenure,
-            monthlyCharges: customerData.monthlyCharges,
-            totalCharges: customerData.totalCharges,
-            contractType: customerData.contractType,
-            paymentMethod: customerData.paymentMethod,
-            internetService: customerData.internetService,
-            streamingServices: customerData.streamingServices || 0,
-            supportTickets: customerData.supportTickets || 0,
-          }
-        })
-      });
+      const predictionResponse = await fetch("http://127.0.0.1:5000/api/predict/churn", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    customerId: customerData.id,
+    customerData: {
+      tenure: customerData.tenure,
+      monthlyCharges: customerData.monthlyCharges,
+      totalCharges: customerData.totalCharges,
+      contract: customerData.contract,
+      paymentMethod: customerData.paymentMethod,
+      internetService: customerData.internetService,
+      streamingServices: customerData.streamingServices || 0,
+      supportTickets: customerData.supportTickets || 0,
+    }
+  })
+});
       
       // Check content type for prediction response too
       const predictionContentType = predictionResponse.headers.get('content-type');
@@ -151,7 +148,7 @@ export default function Prediction() {
     if (probability >= 0.7) {
       recommendations.push('🎯 Immediate intervention required - schedule urgent retention call');
       
-      if (customerData.contractType === 'Month-to-month') {
+      if (customerData.contract === 'Month-to-month') {
         recommendations.push('📋 Offer annual contract with significant discount');
       }
       
@@ -291,11 +288,11 @@ export default function Prediction() {
                 <div className="space-y-3">
                   <div>
                     <div className="text-sm text-gray-400">Name</div>
-                    <div className="text-white font-medium">{customerData.name}</div>
+                    <div className="text-white font-medium">{customerData.customerName}</div>
                   </div>
                   <div>
                     <div className="text-sm text-gray-400">Email</div>
-                    <div className="text-white font-medium">{customerData.email}</div>
+                    <div className="text-white font-medium">{customerData.contact}</div>
                   </div>
                   <div>
                     <div className="text-sm text-gray-400">Plan</div>
@@ -311,7 +308,7 @@ export default function Prediction() {
                   </div>
                   <div>
                     <div className="text-sm text-gray-400">Contract Type</div>
-                    <div className="text-white font-medium">{customerData.contractType}</div>
+                    <div className="text-white font-medium">{customerData.contract}</div>
                   </div>
                   <div>
                     <div className="text-sm text-gray-400">Payment Method</div>
