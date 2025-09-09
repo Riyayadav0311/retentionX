@@ -7,10 +7,10 @@ import {
 } from 'recharts';
 import { 
   TrendingUp, TrendingDown, Users, AlertTriangle, Activity, 
-  Target, Search, Brain, Shield, LayoutDashboard 
+  Target, Search, Brain, Shield
 } from 'lucide-react';
 
-// --- Mock chart data (still static for now) ---
+// --- Mock chart data ---
 const churnData = [
   { month: 'Jan', churn: 12, retained: 88 },
   { month: 'Feb', churn: 15, retained: 85 },
@@ -37,20 +37,20 @@ const customerTrends = [
 
 // --- UI Components ---
 const StatCard = ({ title, value, change, changeType, icon: Icon, gradient }) => (
-  <div className={`relative overflow-hidden rounded-2xl p-6 text-white ${gradient}`}>
+  <div className={`relative overflow-hidden rounded-xl p-4 text-white ${gradient} shadow-md`}>
     <div className="absolute inset-0 bg-black/10"></div>
-    <div className="relative z-10">
-      <div className="flex items-center justify-between mb-4">
-        <Icon className="w-8 h-8 opacity-80" />
+    <div className="relative z-10 flex flex-col">
+      <div className="flex items-center justify-between mb-2">
+        <Icon className="w-6 h-6 opacity-80" />
         {change && (
-          <div className={`flex items-center gap-1 text-sm ${changeType === 'positive' ? 'text-green-200' : 'text-red-200'}`}>
-            {changeType === 'positive' ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
+          <div className={`flex items-center gap-1 text-xs ${changeType === 'positive' ? 'text-green-200' : 'text-red-200'}`}>
+            {changeType === 'positive' ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
             {change}
           </div>
         )}
       </div>
-      <div className="text-3xl font-bold mb-1">{value}</div>
-      <div className="text-sm opacity-80">{title}</div>
+      <div className="text-xl font-bold">{value}</div>
+      <div className="text-xs opacity-80">{title}</div>
     </div>
   </div>
 );
@@ -58,13 +58,13 @@ const StatCard = ({ title, value, change, changeType, icon: Icon, gradient }) =>
 const QuickActionCard = ({ title, description, icon: Icon, onClick, color }) => (
   <div 
     onClick={onClick}
-    className="group cursor-pointer bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-xl p-6 hover:bg-gray-700/50 transition-all duration-300 hover:scale-105"
+    className="group cursor-pointer bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-lg p-4 hover:bg-gray-700/50 transition-all duration-300 hover:scale-105"
   >
-    <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-      <Icon className="w-6 h-6 text-white" />
+    <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${color} flex items-center justify-center mb-2 group-hover:scale-110 transition-transform`}>
+      <Icon className="w-5 h-5 text-white" />
     </div>
-    <h3 className="text-lg font-semibold text-white mb-2">{title}</h3>
-    <p className="text-gray-400 text-sm">{description}</p>
+    <h3 className="text-sm font-semibold text-white mb-1">{title}</h3>
+    <p className="text-gray-400 text-xs">{description}</p>
   </div>
 );
 
@@ -79,26 +79,22 @@ const PredictionCard = ({ prediction }) => {
   };
 
   return (
-    <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-xl p-4 hover:bg-gray-700/30 transition-colors">
-      <div className="flex items-center justify-between mb-3">
-        <div>
-          <div className="font-semibold text-white">{prediction.name}</div>
-          <div className="text-sm text-gray-400">{prediction.customerId}</div>
-        </div>
-        <div className={`px-3 py-1 rounded-full border text-xs font-medium ${getRiskColor(prediction.risk)}`}>
+    <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-lg p-3 flex items-center justify-between hover:bg-gray-700/30 transition-colors">
+      <div className="flex flex-col">
+        <span className="font-medium text-white text-sm">{prediction.name}</span>
+        <span className="text-xs text-gray-400">{prediction.customerId}</span>
+      </div>
+      <div className="flex flex-col items-end">
+        <div className={`px-2 py-0.5 rounded-full border text-xs font-medium ${getRiskColor(prediction.risk)}`}>
           {prediction.risk} Risk
         </div>
-      </div>
-      <div className="flex items-center justify-between">
-        <div className="text-sm text-gray-400">Score: {prediction.score}</div>
-        <div className="text-sm text-gray-500">{new Date(prediction.date).toLocaleDateString()}</div>
+        <span className="text-xs text-gray-500 mt-1">{new Date(prediction.date).toLocaleDateString()}</span>
       </div>
     </div>
   );
 };
 
 export default function Dashboard() {
-  const [activeTab, setActiveTab] = useState('overview');
   const [recentPredictions, setRecentPredictions] = useState([]);
 
   useEffect(() => {
@@ -106,151 +102,110 @@ export default function Dashboard() {
       try {
         const res = await fetch("http://127.0.0.1:5000/api/predictions/recent");
         const data = await res.json();
-        if (res.ok) {
-          setRecentPredictions(data);
-        }
+        if (res.ok) setRecentPredictions(data);
       } catch (err) {
         console.error("Error fetching predictions:", err);
       }
     };
-
     fetchPredictions();
   }, []);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900">
-      <div className="p-8">
+      <div className="p-6 space-y-10">
+
         {/* Header */}
-        <div className="mb-8">
+        <div className="mb-6">
           <div className="flex items-center gap-3 mb-2">
-            <Activity className="w-8 h-8 text-blue-400" />
-            <h1 className="text-4xl font-bold text-white">Analytics Dashboard</h1>
+            <Activity className="w-7 h-7 text-blue-400" />
+            <h1 className="text-3xl font-bold text-white">Analytics Dashboard</h1>
           </div>
-          <p className="text-gray-400">Monitor customer behavior and churn predictions in real-time</p>
+          <p className="text-gray-400 text-sm">Monitor customer behavior and churn predictions in real-time</p>
         </div>
 
-        {/* Tabs */}
-        <div className="flex gap-4 mb-8">
-          {[
-            { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-            { id: 'analytics', label: 'Analytics', icon: Activity },
-            { id: 'predictions', label: 'Recent Predictions', icon: Brain }
-          ].map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              onClick={() => setActiveTab(id)}
-              className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-all ${
-                activeTab === id 
-                  ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/25' 
-                  : 'bg-gray-800/50 text-gray-400 hover:bg-gray-700/50 hover:text-white'
-              }`}
-            >
-              <Icon className="w-5 h-5" />
-              {label}
+        {/* Overview Stats */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+          <StatCard title="Total Customers" value="16,680" change="+2.3%" changeType="positive" icon={Users} gradient="bg-gradient-to-br from-blue-600 to-blue-800" />
+          <StatCard title="Churn Rate" value="14%" change="-1.2%" changeType="positive" icon={TrendingDown} gradient="bg-gradient-to-br from-emerald-600 to-emerald-800" />
+          <StatCard title="High Risk Customers" value="1,668" change="+5.7%" changeType="negative" icon={AlertTriangle} gradient="bg-gradient-to-br from-red-600 to-red-800" />
+          <StatCard title="Retention Rate" value="86%" change="+1.2%" changeType="positive" icon={Target} gradient="bg-gradient-to-br from-purple-600 to-purple-800" />
+        </div>
+
+        {/* Quick Actions */}
+        <div>
+          <h2 className="text-xl font-bold text-white mb-4">Quick Actions</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <QuickActionCard title="Run Prediction" description="Analyze churn risk" icon={Brain} color="from-cyan-500 to-blue-600" onClick={() => window.location.href = '/prediction'} />
+            <QuickActionCard title="Customer Lookup" description="Search customer data" icon={Search} color="from-purple-500 to-pink-600" onClick={() => window.location.href = '/customers'} />
+            <QuickActionCard title="Risk Assessment" description="Review high-risk segments" icon={Shield} color="from-orange-500 to-red-600" onClick={() => console.log('Navigate to risk assessment')} />
+          </div>
+        </div>
+
+        {/* Charts */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-xl p-4">
+            <h3 className="text-sm font-semibold text-white mb-3">Churn vs Retention</h3>
+            <ResponsiveContainer width="100%" height={200}>
+              <BarChart data={churnData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                <XAxis dataKey="month" stroke="#9CA3AF" />
+                <YAxis stroke="#9CA3AF" />
+                <Tooltip contentStyle={{ backgroundColor: '#1F2937', border: '1px solid #374151', borderRadius: '6px', color: '#fff' }} />
+                <Bar dataKey="churn" fill="#EF4444" name="Churned %" />
+                <Bar dataKey="retained" fill="#10B981" name="Retained %" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-xl p-4">
+            <h3 className="text-sm font-semibold text-white mb-3">Customer Risk Distribution</h3>
+            <ResponsiveContainer width="100%" height={200}>
+              <PieChart>
+                <Pie data={riskDistribution} cx="50%" cy="50%" outerRadius={60} dataKey="value" label={({ name, value }) => `${name}: ${value}%`}>
+                  {riskDistribution.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Tooltip contentStyle={{ backgroundColor: '#1F2937', border: '1px solid #374151', borderRadius: '6px', color: '#fff' }} />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+
+          <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-xl p-4">
+            <h3 className="text-sm font-semibold text-white mb-3">Customer Growth & Churn</h3>
+            <ResponsiveContainer width="100%" height={200}>
+              <LineChart data={customerTrends}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                <XAxis dataKey="month" stroke="#9CA3AF" />
+                <YAxis stroke="#9CA3AF" />
+                <Tooltip contentStyle={{ backgroundColor: '#1F2937', border: '1px solid #374151', borderRadius: '6px', color: '#fff' }} />
+                <Line type="monotone" dataKey="total" stroke="#3B82F6" strokeWidth={2} name="Total" />
+                <Line type="monotone" dataKey="new" stroke="#10B981" strokeWidth={1.5} name="New" />
+                <Line type="monotone" dataKey="churned" stroke="#EF4444" strokeWidth={1.5} name="Churned" />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Recent Predictions */}
+        <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-xl p-4">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-sm font-semibold text-white">Recent Churn Predictions</h3>
+            <button className="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-md text-xs transition-colors">
+              View All
             </button>
-          ))}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {recentPredictions.length > 0 ? (
+              recentPredictions.map((prediction) => (
+                <PredictionCard key={prediction.id} prediction={prediction} />
+              ))
+            ) : (
+              <p className="text-gray-400 text-xs">No predictions available yet.</p>
+            )}
+          </div>
         </div>
-
-        {/* Overview Tab */}
-        {activeTab === 'overview' && (
-          <div className="space-y-8">
-            {/* Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <StatCard title="Total Customers" value="16,680" change="+2.3%" changeType="positive" icon={Users} gradient="bg-gradient-to-br from-blue-600 to-blue-800" />
-              <StatCard title="Churn Rate" value="14%" change="-1.2%" changeType="positive" icon={TrendingDown} gradient="bg-gradient-to-br from-emerald-600 to-emerald-800" />
-              <StatCard title="High Risk Customers" value="1,668" change="+5.7%" changeType="negative" icon={AlertTriangle} gradient="bg-gradient-to-br from-red-600 to-red-800" />
-              <StatCard title="Retention Rate" value="86%" change="+1.2%" changeType="positive" icon={Target} gradient="bg-gradient-to-br from-purple-600 to-purple-800" />
-            </div>
-
-            {/* Quick Actions */}
-            <div className="mb-8">
-              <h2 className="text-2xl font-bold text-white mb-6">Quick Actions</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <QuickActionCard title="Run Prediction" description="Analyze customer churn risk using AI" icon={Brain} color="from-cyan-500 to-blue-600" onClick={() => window.location.href = '/prediction'} />
-                <QuickActionCard title="Customer Lookup" description="Search and view customer details" icon={Search} color="from-purple-500 to-pink-600" onClick={() => window.location.href = '/customers'} />
-                <QuickActionCard title="Risk Assessment" description="Review high-risk customer segments" icon={Shield} color="from-orange-500 to-red-600" onClick={() => console.log('Navigate to risk assessment')} />
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Analytics Tab */}
-        {activeTab === 'analytics' && (
-          <div className="space-y-8">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              {/* Churn Trends */}
-              <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-2xl p-6">
-                <h3 className="text-xl font-semibold text-white mb-6">Churn vs Retention Trends</h3>
-                <ResponsiveContainer width="100%" height={300}>
-                  <BarChart data={churnData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
-                    <XAxis dataKey="month" stroke="#9CA3AF" />
-                    <YAxis stroke="#9CA3AF" />
-                    <Tooltip contentStyle={{ backgroundColor: '#1F2937', border: '1px solid #374151', borderRadius: '8px', color: '#fff' }} />
-                    <Bar dataKey="churn" fill="#EF4444" name="Churned %" />
-                    <Bar dataKey="retained" fill="#10B981" name="Retained %" />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-
-              {/* Risk Distribution */}
-              <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-2xl p-6">
-                <h3 className="text-xl font-semibold text-white mb-6">Customer Risk Distribution</h3>
-                <ResponsiveContainer width="100%" height={300}>
-                  <PieChart>
-                    <Pie data={riskDistribution} cx="50%" cy="50%" outerRadius={100} dataKey="value" label={({ name, value }) => `${name}: ${value}%`}>
-                      {riskDistribution.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip contentStyle={{ backgroundColor: '#1F2937', border: '1px solid #374151', borderRadius: '8px', color: '#fff' }} />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-
-            {/* Customer Growth */}
-            <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-2xl p-6">
-              <h3 className="text-xl font-semibold text-white mb-6">Customer Growth & Churn Trends</h3>
-              <ResponsiveContainer width="100%" height={350}>
-                <LineChart data={customerTrends}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
-                  <XAxis dataKey="month" stroke="#9CA3AF" />
-                  <YAxis stroke="#9CA3AF" />
-                  <Tooltip contentStyle={{ backgroundColor: '#1F2937', border: '1px solid #374151', borderRadius: '8px', color: '#fff' }} />
-                  <Line type="monotone" dataKey="total" stroke="#3B82F6" strokeWidth={3} name="Total Customers" />
-                  <Line type="monotone" dataKey="new" stroke="#10B981" strokeWidth={2} name="New Customers" />
-                  <Line type="monotone" dataKey="churned" stroke="#EF4444" strokeWidth={2} name="Churned" />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-        )}
-
-        {/* Predictions Tab */}
-        {activeTab === 'predictions' && (
-          <div className="space-y-8">
-            <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-2xl p-6">
-              <div className="flex items-center justify-between mb-6">
-                <h3 className="text-xl font-semibold text-white">Recent Churn Predictions</h3>
-                <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">
-                  View All
-                </button>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {recentPredictions.length > 0 ? (
-                  recentPredictions.map((prediction) => (
-                    <PredictionCard key={prediction.id} prediction={prediction} />
-                  ))
-                ) : (
-                  <p className="text-gray-400">No predictions available yet.</p>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
       </div>
-    
     </div>
   );
 }
