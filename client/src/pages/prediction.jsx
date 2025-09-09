@@ -366,7 +366,7 @@ export default function Prediction() {
           </div>
         )}
       </div>
-      <Footer />
+    
     </div>
   );
 }
