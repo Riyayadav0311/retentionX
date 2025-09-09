@@ -1,7 +1,11 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
-/node_modules
+
+# Node.js
+node_modules/
+client/node_modules/
+
 /.pnp
 .pnp.js
 
@@ -11,7 +15,8 @@
 # production
 /build
 
-venv/
+.venv/
+flask-server/venv/
 
 
 # misc
