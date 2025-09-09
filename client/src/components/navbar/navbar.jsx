@@ -11,7 +11,7 @@ export const Navbar = ({ playStatus }) => {
     <div className='nav'>
       {!playStatus && (
         <>
-          <div className='nav-logo'>Telecom Churn Prediction</div>
+          <div className='nav-logo'>TelecomAnalytics</div>
           {!hideButton && (
             <button className='nav-contact' onClick={() => navigate('/register')}>
               Sign Up

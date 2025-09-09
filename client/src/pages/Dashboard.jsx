@@ -31,13 +31,13 @@ const StatCard = ({ title, value, icon: Icon, gradient, description }) => (
 const QuickActionCard = ({ title, description, icon: Icon, onClick, color }) => (
   <div 
     onClick={onClick}
-    className="group cursor-pointer bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-xl p-6 hover:bg-gray-700/50 transition-all duration-300 hover:scale-105"
+    className="group cursor-pointer bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-lg p-4 hover:bg-gray-700/50 transition-all duration-300 hover:scale-105"
   >
-    <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-      <Icon className="w-6 h-6 text-white" />
+    <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${color} flex items-center justify-center mb-2 group-hover:scale-110 transition-transform`}>
+      <Icon className="w-5 h-5 text-white" />
     </div>
-    <h3 className="text-lg font-semibold text-white mb-2">{title}</h3>
-    <p className="text-gray-400 text-sm">{description}</p>
+    <h3 className="text-sm font-semibold text-white mb-1">{title}</h3>
+    <p className="text-gray-400 text-xs">{description}</p>
   </div>
 );
 

@@ -71,7 +71,6 @@ def init_customer_database():
             paymentMethod TEXT DEFAULT 'Electronic check',
             monthlyCharges REAL DEFAULT 0.0,
             totalCharges REAL DEFAULT 0.0,
-            churn REAL DEFAULT 0.0,
             date TEXT NOT NULL,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -354,7 +353,7 @@ def add_customer():
         for f in required_fields:
             if not data.get(f):
                 return jsonify({'error': f'{f} is required'}), 400
-        churn_probability = calculate_churn_probability(data)
+
         conn = get_customer_db_connection()
         existing = conn.execute('SELECT id FROM customers WHERE customerId = ?', (data['customerId'],)).fetchone()
         if existing:
@@ -365,8 +364,8 @@ def add_customer():
                 customerId, customerName, contact, gender, seniorCitizen, partner, dependents,
                 tenure, phoneService, multipleLines, internetService, onlineSecurity, onlineBackup,
                 deviceProtection, techSupport, streamingTV, streamingMovies, contract, paperlessBilling,
-                paymentMethod, monthlyCharges, totalCharges, churn, date
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                paymentMethod, monthlyCharges, totalCharges, date
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ''', (
             data['customerId'], data['customerName'], data['contact'], data.get('gender', ''),
             data.get('seniorCitizen', False), data.get('partner', False), data.get('dependents', False),
@@ -377,12 +376,12 @@ def add_customer():
             data.get('streamingMovies', 'No internet service'), data.get('contract', 'Month-to-month'),
             data.get('paperlessBilling', False), data.get('paymentMethod', 'Electronic check'),
             float(data.get('monthlyCharges', 0.0)), float(data.get('totalCharges', 0.0)),
-            churn_probability, data['date']
+            data['date']
         ))
         new_id = cursor.lastrowid
         conn.commit()
         conn.close()
-        return jsonify({'message': 'Customer added successfully', 'id': new_id, 'churn_probability': churn_probability}), 201
+        return jsonify({'message': 'Customer added successfully', 'id': new_id}), 201
     except Exception as e:
         logger.error(f"Error adding customer: {str(e)}")
         return jsonify({'error': 'Internal server error'}), 500
@@ -395,7 +394,7 @@ def update_customer(customer_id):
         for f in required_fields:
             if not data.get(f):
                 return jsonify({'error': f'{f} is required'}), 400
-        churn_probability = calculate_churn_probability(data)
+
         conn = get_customer_db_connection()
         existing = conn.execute('SELECT id FROM customers WHERE id = ?', (customer_id,)).fetchone()
         if not existing:
@@ -410,7 +409,7 @@ def update_customer(customer_id):
                 customerId=?, customerName=?, contact=?, gender=?, seniorCitizen=?, partner=?, dependents=?, tenure=?,
                 phoneService=?, multipleLines=?, internetService=?, onlineSecurity=?, onlineBackup=?, deviceProtection=?,
                 techSupport=?, streamingTV=?, streamingMovies=?, contract=?, paperlessBilling=?, paymentMethod=?,
-                monthlyCharges=?, totalCharges=?, churn=?, date=?, updated_at=CURRENT_TIMESTAMP
+                monthlyCharges=?, totalCharges=?, date=?, updated_at=CURRENT_TIMESTAMP
             WHERE id=?
         ''', (
             data['customerId'], data['customerName'], data['contact'], data.get('gender', ''),
@@ -422,11 +421,11 @@ def update_customer(customer_id):
             data.get('streamingMovies', 'No internet service'), data.get('contract', 'Month-to-month'),
             data.get('paperlessBilling', False), data.get('paymentMethod', 'Electronic check'),
             float(data.get('monthlyCharges', 0.0)), float(data.get('totalCharges', 0.0)),
-            churn_probability, data['date'], customer_id
+            data['date'], customer_id
         ))
         conn.commit()
         conn.close()
-        return jsonify({'message': 'Customer updated successfully', 'churn_probability': churn_probability}), 200
+        return jsonify({'message': 'Customer updated successfully'}), 200
     except Exception as e:
         logger.error(f"Error updating customer {customer_id}: {str(e)}")
         return jsonify({'error': 'Internal server error'}), 500
@@ -472,8 +471,6 @@ def get_customer_stats():
                 COUNT(*) as total_customers,
                 AVG(monthlyCharges) as avg_monthly_charges,
                 AVG(tenure) as avg_tenure,
-                AVG(churn) as avg_churn_probability,
-                COUNT(CASE WHEN churn > 0.5 THEN 1 END) as high_risk_customers,
                 COUNT(CASE WHEN seniorCitizen = 1 THEN 1 END) as senior_citizens,
                 COUNT(CASE WHEN phoneService = 1 THEN 1 END) as phone_service_customers,
                 COUNT(CASE WHEN internetService != 'No' THEN 1 END) as internet_customers
