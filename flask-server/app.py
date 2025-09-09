@@ -6,6 +6,10 @@ import secrets
 import os
 from datetime import datetime
 import logging
+import pandas as pd
+import numpy as np
+import joblib
+from sklearn.preprocessing import LabelEncoder
 
 # ---------------------- Flask App Setup ----------------------
 app = Flask(__name__)
@@ -36,9 +40,12 @@ def get_customer_db_connection():
 def hash_password(password):
     return hashlib.sha256(password.encode()).hexdigest()
 
+# Replace your existing init_customer_database() function with this updated version:
 def init_customer_database():
-    """Initialize the customer database with customer table"""
+    """Initialize the customer database with customer and predictions tables"""
     conn = get_customer_db_connection()
+    
+    # Existing customers table creation (keep your existing code)
     conn.execute('''
         CREATE TABLE IF NOT EXISTS customers (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -70,9 +77,24 @@ def init_customer_database():
             updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     ''')
+    
+    # NEW: Create predictions table
+    conn.execute('''
+        CREATE TABLE IF NOT EXISTS predictions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            customerId TEXT NOT NULL,
+            churn REAL NOT NULL,
+            confidence REAL NOT NULL,
+            riskLevel TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (customerId) REFERENCES customers (customerId)
+        )
+    ''')
+    
     conn.commit()
     conn.close()
     logger.info("Customer database initialized successfully")
+   
 
 def calculate_churn_probability(customer_data):
     """Simple churn probability logic (replace with ML model if needed)"""
@@ -119,6 +141,146 @@ def calculate_churn_probability(customer_data):
     churn_probability = min(max(score, 0), 1)
     return round(churn_probability, 3)
 
+def calculate_churn_probability_ml(customer_data):
+    """Calculate churn probability using the trained ML model"""
+    global churn_model, scaler
+    
+    try:
+        if churn_model is None or scaler is None:
+            # Fallback to your existing rule-based prediction
+            return calculate_churn_probability(customer_data), []
+        
+        # Preprocess the customer data
+        features_df = preprocess_customer_data(customer_data)
+        
+        # Scale the features
+        features_scaled = scaler.transform(features_df)
+        
+        # Make prediction
+        churn_probability = churn_model.predict_proba(features_scaled)[0][1]  # Probability of churn (class 1)
+        
+        # Get feature importance (if available)
+        feature_importance = []
+        if hasattr(churn_model, 'feature_importances_'):
+            feature_names = features_df.columns
+            importances = churn_model.feature_importances_
+            # Get top 4 most important features
+            top_indices = np.argsort(importances)[-4:][::-1]
+            for idx in top_indices:
+                feature_importance.append({
+                    "factor": feature_names[idx],
+                    "impact": round(importances[idx], 3)
+                })
+        
+        return churn_probability, feature_importance
+        
+    except Exception as e:
+        logger.error(f"Error in ML prediction: {str(e)}")
+        # Fallback to rule-based prediction
+        return calculate_churn_probability(customer_data), []
+
+def get_risk_level(churn_probability):
+    """Determine risk level based on churn probability"""
+    if churn_probability >= 0.7:
+        return 'High'
+    elif churn_probability >= 0.4:
+        return 'Medium'
+    else:
+        return 'Low'
+
+# Add this function to your app.py after the calculate_churn_probability function:
+
+def preprocess_customer_data(customer_data):
+    """Preprocess customer data to match training format"""
+    try:
+        import pandas as pd
+        
+        # Create a DataFrame with the customer data
+        df = pd.DataFrame([customer_data])
+        
+        # Map database fields to model features
+        feature_mapping = {
+            'gender': 'gender',
+            'seniorCitizen': 'SeniorCitizen',
+            'partner': 'Partner',
+            'dependents': 'Dependents',
+            'tenure': 'tenure',
+            'phoneService': 'PhoneService',
+            'multipleLines': 'MultipleLines',
+            'internetService': 'InternetService',
+            'onlineSecurity': 'OnlineSecurity',
+            'onlineBackup': 'OnlineBackup',
+            'deviceProtection': 'DeviceProtection',
+            'techSupport': 'TechSupport',
+            'streamingTV': 'StreamingTV',
+            'streamingMovies': 'StreamingMovies',
+            'contract': 'Contract',
+            'paperlessBilling': 'PaperlessBilling',
+            'paymentMethod': 'PaymentMethod',
+            'monthlyCharges': 'MonthlyCharges',
+            'totalCharges': 'TotalCharges'
+        }
+        
+        # Create features DataFrame
+        features = pd.DataFrame()
+        for db_field, model_field in feature_mapping.items():
+            if db_field in customer_data:
+                features[model_field] = [customer_data[db_field]]
+            else:
+                # Set default values
+                if model_field in ['tenure', 'MonthlyCharges', 'TotalCharges']:
+                    features[model_field] = [0.0]
+                elif model_field == 'SeniorCitizen':
+                    features[model_field] = [0]
+                else:
+                    features[model_field] = ['No']
+        
+        # Handle boolean to string conversions
+        bool_to_yes_no = ['Partner', 'Dependents', 'PhoneService', 'PaperlessBilling']
+        for col in bool_to_yes_no:
+            if col in features.columns:
+                features[col] = features[col].apply(lambda x: 'Yes' if x else 'No')
+        
+        # Simple encoding for categories
+        categorical_columns = ['gender', 'Partner', 'Dependents', 'PhoneService', 'MultipleLines',
+                             'InternetService', 'OnlineSecurity', 'OnlineBackup', 'DeviceProtection',
+                             'TechSupport', 'StreamingTV', 'StreamingMovies', 'Contract', 
+                             'PaperlessBilling', 'PaymentMethod']
+        
+        for col in categorical_columns:
+            if col in features.columns:
+                if col == 'gender':
+                    features[col] = features[col].map({'Male': 1, 'Female': 0}).fillna(0)
+                elif col in ['Partner', 'Dependents', 'PhoneService', 'PaperlessBilling']:
+                    features[col] = features[col].map({'Yes': 1, 'No': 0}).fillna(0)
+                elif col == 'InternetService':
+                    features[col] = features[col].map({'DSL': 0, 'Fiber optic': 1, 'No': 2}).fillna(2)
+                elif col == 'Contract':
+                    features[col] = features[col].map({'Month-to-month': 0, 'One year': 1, 'Two year': 2}).fillna(0)
+                elif col == 'PaymentMethod':
+                    features[col] = features[col].map({
+                        'Electronic check': 0, 
+                        'Mailed check': 1, 
+                        'Bank transfer (automatic)': 2, 
+                        'Credit card (automatic)': 3
+                    }).fillna(0)
+                else:
+                    # For other categories, simple numeric encoding
+                    unique_values = features[col].unique()
+                    for i, val in enumerate(unique_values):
+                        features[col] = features[col].replace(val, i)
+        
+        # Ensure numeric columns are float
+        numeric_columns = ['tenure', 'MonthlyCharges', 'TotalCharges', 'SeniorCitizen']
+        for col in numeric_columns:
+            if col in features.columns:
+                features[col] = pd.to_numeric(features[col], errors='coerce').fillna(0)
+        
+        return features
+        
+    except Exception as e:
+        logger.error(f"Error preprocessing customer data: {str(e)}")
+        return None
 # ---------------------- User Authentication ----------------------
 @app.route('/api/register', methods=['POST'])
 def register():
@@ -168,11 +330,12 @@ def get_customers():
         logger.error(f"Error fetching customers: {str(e)}")
         return jsonify({'error': 'Internal server error'}), 500
 
-@app.route('/api/customers/<int:customer_id>', methods=['GET'])
+    
+@app.route('/api/customers/<string:customer_id>', methods=['GET'])
 def get_customer(customer_id):
     try:
         conn = get_customer_db_connection()
-        customer = conn.execute('SELECT * FROM customers WHERE id = ?', (customer_id,)).fetchone()
+        customer = conn.execute('SELECT * FROM customers WHERE customerId = ?', (customer_id,)).fetchone()
         conn.close()
         if customer:
             return jsonify(dict(customer)), 200
@@ -181,6 +344,7 @@ def get_customer(customer_id):
     except Exception as e:
         logger.error(f"Error fetching customer {customer_id}: {str(e)}")
         return jsonify({'error': 'Internal server error'}), 500
+
 
 @app.route('/api/customers', methods=['POST'])
 def add_customer():
@@ -320,11 +484,130 @@ def get_customer_stats():
     except Exception as e:
         logger.error(f"Error fetching customer stats: {str(e)}")
         return jsonify({'error': 'Internal server error'}), 500
+    
+# ---------------------- Prediction Endpoint ----------------------
+# Replace your existing /api/predict/churn endpoint with this updated version:
+@app.route('/api/predict/churn', methods=['POST'])
+def predict_churn():
+    try:
+        data = request.get_json()
+        customer_id = data.get('customerId')
+        
+        if not customer_id:
+            return jsonify({'error': 'customerId is required'}), 400
+        
+        # Fetch customer data from database
+        conn = get_customer_db_connection()
+        customer = conn.execute('SELECT * FROM customers WHERE customerId = ?', (customer_id,)).fetchone()
+        
+        if not customer:
+            conn.close()
+            return jsonify({'error': 'Customer not found'}), 404
+        
+        customer_data = dict(customer)
+        
+        # Run ML prediction
+        if churn_model is not None and scaler is not None:
+            churn_probability, feature_importance = calculate_churn_probability_ml(customer_data)
+        else:
+            churn_probability = calculate_churn_probability(customer_data)
+            feature_importance = [
+                {"factor": "Contract type", "impact": 0.3},
+                {"factor": "Monthly charges", "impact": 0.25},
+                {"factor": "Tenure", "impact": 0.2},
+                {"factor": "Payment method", "impact": 0.15}
+            ]
+        
+        # Calculate risk level and confidence
+        risk_level = get_risk_level(churn_probability)
+        confidence_score = round(0.85 + (0.1 * (1 - churn_probability)), 2)
+        
+        # Store prediction in database
+        conn.execute('''
+            INSERT INTO predictions (customerId, churn, confidence, riskLevel)
+            VALUES (?, ?, ?, ?)
+        ''', (customer_id, churn_probability, confidence_score, risk_level))
+        conn.commit()
+        conn.close()
+        
+        response = {
+            "churn_probability": round(churn_probability, 3),
+            "confidence_score": confidence_score,
+            "risk_level": risk_level,
+            "feature_importance": feature_importance
+        }
+        
+        return jsonify(response), 200
+    except Exception as e:
+        logger.error(f"Error in churn prediction: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+    
+
+# Add this new endpoint after your existing customer endpoints:
+@app.route('/api/predictions/recent', methods=['GET'])
+def get_recent_predictions():
+    try:
+        limit = request.args.get('limit', 10, type=int)
+        
+        conn = get_customer_db_connection()
+        predictions = conn.execute('''
+            SELECT 
+                p.id,
+                p.customerId,
+                c.customerName,
+                p.churn,
+                p.confidence,
+                p.riskLevel,
+                p.created_at
+            FROM predictions p
+            JOIN customers c ON p.customerId = c.customerId
+            ORDER BY p.created_at DESC
+            LIMIT ?
+        ''', (limit,)).fetchall()
+        conn.close()
+        
+        return jsonify([dict(p) for p in predictions]), 200
+    except Exception as e:
+        logger.error(f"Error fetching recent predictions: {str(e)}")
+        return jsonify({'error': 'Internal server error'}), 500
+# Add these global variables after your logging setup in app.py
+# ---------------------- ML Model Setup ----------------------
+churn_model = None
+scaler = None
+label_encoders = {}
+
+def load_ml_model():
+    """Load the trained model and scaler at startup"""
+    global churn_model, scaler
+    try:
+        BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+        model_path = os.path.join(BASE_DIR, 'churn_model.pkl')
+        scaler_path = os.path.join(BASE_DIR, 'scaler.pkl')
+        
+        if os.path.exists(model_path) and os.path.exists(scaler_path):
+            churn_model = joblib.load(model_path)
+            scaler = joblib.load(scaler_path)
+            logger.info("ML model and scaler loaded successfully")
+            return True
+        else:
+            logger.warning("Model files not found. Using fallback prediction logic.")
+            return False
+    except Exception as e:
+        logger.error(f"Error loading ML model: {str(e)}")
+        return False
+
 
 # ---------------------- Misc Endpoints ----------------------
 @app.route('/api/health', methods=['GET'])
 def health_check():
-    return jsonify({'status': 'healthy','timestamp': datetime.now().isoformat(),'database': 'connected'}), 200
+    model_status = "loaded" if churn_model is not None else "not_loaded"
+    return jsonify({
+        'status': 'healthy',
+        'timestamp': datetime.now().isoformat(),
+        'database': 'connected',
+        'ml_model': model_status
+    }), 200
+
 
 @app.errorhandler(404)
 def not_found(error):
@@ -337,4 +620,5 @@ def internal_error(error):
 # ---------------------- Run App ----------------------
 if __name__ == '__main__':
     init_customer_database()
+    load_ml_model()
     app.run(debug=True, host='0.0.0.0', port=5000)
