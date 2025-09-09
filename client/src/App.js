@@ -21,6 +21,8 @@ import Prediction from "./pages/prediction";
 // Auth wrapper
 import PrivateRoute from "./PrivateRoute";
 import Sidebar from "./components/sidebar";
+import Footer from "./components/Footer";
+import Reports from "./pages/report";
 // ------------------- Public Landing Page -------------------
 function LandingPage({ heroData, heroCount, setHeroCount, playStatus, setPlayStatus }) {
   return (
@@ -85,10 +87,11 @@ function DashboardLayout() {
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/customers" element={<CustomerManagement />} />
             <Route path="/prediction" element={<Prediction />} />
-            
+           <Route path="/report" element={<Reports />} />
           </Routes>
         </div>
       </main>
+      <Footer/>
     </div>
   );
 }
@@ -117,6 +120,7 @@ function AppContent() {
   const hideLandingNavbar = location.pathname === "/register" || location.pathname === "/login";
 
   return (
+    
     <>
       {/* Show landing navbar only on "/" */}
    {!hideLandingNavbar && location.pathname === "/" && (
@@ -163,5 +167,7 @@ export default function App() {
     <Router>
       <AppContent />
     </Router>
+    
   );
+
 }

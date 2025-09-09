@@ -18,9 +18,9 @@ export default function Footer() {
           <h2 className="text-lg font-semibold text-white mb-4">Quick Links</h2>
           <ul className="space-y-2">
             <li><a href="/dashboard" className="hover:text-white transition">Dashboard</a></li>
-            <li><a href="/reports" className="hover:text-white transition">Reports</a></li>
+            <li><a href="/report" className="hover:text-white transition">Reports</a></li>
             <li><a href="/customers" className="hover:text-white transition">Customer Data</a></li>
-            <li><a href="/settings" className="hover:text-white transition">Settings</a></li>
+            <li><a href="/prediction" className="hover:text-white transition">Prediction</a></li>
           </ul>
         </div>
 
@@ -28,14 +28,14 @@ export default function Footer() {
         <div>
           <h2 className="text-lg font-semibold text-white mb-4">Contact Us</h2>
           <p className="text-sm">📞 +91 98765 43210</p>
-          <p className="text-sm">✉️ support@telecomchurn.com</p>
+          <p className="text-sm">✉️ support@TelecomAnalytics.com</p>
           <p className="text-sm">🏢 Mumbai, India</p>
         </div>
       </div>
 
       {/* Bottom Bar */}
       <div className="mt-8 border-t border-gray-700 pt-4 text-center text-sm text-gray-500">
-        © {new Date().getFullYear()} Telecom Churn Portal. All Rights Reserved.
+        © {new Date().getFullYear()} TelecomAnalytics. All Rights Reserved.
       </div>
     </footer>
   );
