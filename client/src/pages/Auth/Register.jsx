@@ -7,12 +7,14 @@ import "aos/dist/aos.css";
 import { Signal, Wifi, BarChart3, Shield, Users, UserPlus, Building, Mail, Lock } from "lucide-react";
 
 const Register = () => {
-  const [form, setForm] = useState({ 
-    username: "", 
-    email: "", 
-    password: "", 
-    confirmPassword: "" 
-  });
+ const [form, setForm] = useState({
+  username: "",
+  email: "",
+  password: "",
+  confirmPassword: "",
+  
+});
+
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState(""); // "success" or "error"
   const navigate = useNavigate();
