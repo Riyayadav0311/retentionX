@@ -40,15 +40,15 @@ const CustomerForm = ({
         ref={formRef}
         className="bg-gradient-to-br from-indigo-300 to-indigo-500 rounded-2xl shadow-2xl max-w-4xl w-full max-h-[85vh] overflow-y-auto border border-indigo-300 text-indigo-900 px-8 py-6"
       >
-        <div className="sticky top-0 bg-gradient-to-r from-indigo-400 to-indigo-600 rounded-t-2xl p-6 z-50 flex justify-between items-center border-b border-indigo-300">
+        <div className="sticky top-0 bg-gradient-to-r from-indigo-400 to-indigo-600 rounded-t-2xl p-6 z-50 flex justify-between items-center border-b border-indigo-300 ">
           <div>
-            <h3 className="text-3xl font-bold flex items-center gap-3">
+            <h3 className="text-3xl font-bold flex items-center gap-3 ">
               <div className="p-2 bg-indigo-200 rounded-lg">
                 <User className="w-7 h-7 text-indigo-700" />
               </div>
               {isEdit ? 'Edit Customer' : 'Add New Customer'}
             </h3>
-            <p className="text-indigo-700 mt-1">{isEdit ? 'Update customer information' : 'Enter customer details for churn analysis'}</p>
+            <p className="text-indigo-700 mt-1 ">{isEdit ? 'Update customer information' : 'Enter customer details for churn analysis '}</p>
           </div>
           <button
             onClick={() => {
@@ -62,21 +62,21 @@ const CustomerForm = ({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-8 mt-6 text-indigo-900">
+        <form onSubmit={handleSubmit} className="space-y-8 mt-6 text-indigo-900 ">
           {/* Personal Information */}
-          <section className="bg-indigo-100 rounded-xl p-6 shadow-sm border border-indigo-200">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-3 bg-indigo-200 rounded-xl">
-                <User className="w-6 h-6 text-indigo-700" />
+          <section className="bg-indigo-100 rounded-xl p-6 shadow-sm border border-indigo-200 ">
+            <div className="flex items-center gap-3 mb-6 ">
+              <div className="p-3 bg-indigo-200 rounded-xl ">
+                <User className="w-6 h-6 text-indigo-700 " />
               </div>
               <div>
                 <h4 className="text-2xl font-semibold text-indigo-800">Personal Information</h4>
                 <p className="text-indigo-600 text-sm">Basic customer details</p>
               </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 text-indigo-900">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 text-indigo-900 ">
               <div>
-                <label className="block text-sm font-semibold mb-2" htmlFor="customerId">
+                <label className="block text-sm font-semibold mb-2 " htmlFor="customerId">
                   Customer ID *
                 </label>
                 <input
@@ -86,14 +86,14 @@ const CustomerForm = ({
                   value={formData.customerId}
                   onChange={handleInputChangeLocal}
                   required
-                  className="w-full px-4 py-3 border border-indigo-300 rounded-xl bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-200 transition-all"
+                  className="w-full px-4 py-3 border border-indigo-300 rounded-xl bg-indigo-50  focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-200 transition-all"
                   placeholder="Enter Customer ID"
                   autoComplete="off"
                   spellCheck={false}
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold mb-2" htmlFor="customerName">
+                <label className="block text-sm font-semibold mb-2 " htmlFor="customerName">
                   Customer Name *
                 </label>
                 <input
@@ -103,14 +103,14 @@ const CustomerForm = ({
                   value={formData.customerName}
                   onChange={handleInputChangeLocal}
                   required
-                  className="w-full px-4 py-3 border border-indigo-300 rounded-xl bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-200 transition-all"
+                  className="w-full px-4 py-3 border border-indigo-300 rounded-xl bg-indigo-50  focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-200 transition-all"
                   placeholder="Enter Customer Name"
                   autoComplete="off"
                   spellCheck={false}
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold mb-2" htmlFor="contact">
+                <label className="block text-sm font-semibold mb-2 " htmlFor="contact">
                   Contact *
                 </label>
                 <input
@@ -120,14 +120,14 @@ const CustomerForm = ({
                   value={formData.contact}
                   onChange={handleInputChangeLocal}
                   required
-                  className="w-full px-4 py-3 border border-indigo-300 rounded-xl bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-200 transition-all"
+                  className="w-full px-4 py-3 border border-indigo-300 rounded-xl bg-indigo-50   focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-200 transition-all"
                   placeholder="Enter Contact Number"
                   autoComplete="off"
                   spellCheck={false}
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold mb-2" htmlFor="gender">
+                <label className="block text-sm font-semibold mb-2 " htmlFor="gender">
                   Gender
                 </label>
                 <select
@@ -135,7 +135,7 @@ const CustomerForm = ({
                   name="gender"
                   value={formData.gender}
                   onChange={handleInputChangeLocal}
-                  className="w-full px-4 py-3 border border-indigo-300 rounded-xl bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-200 transition-all"
+                  className="w-full px-4 py-3 border border-indigo-300 rounded-xl bg-indigo-50  focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-200 transition-all"
                 >
                   <option value="">Select Gender</option>
                   <option value="Male">Male</option>
@@ -143,7 +143,7 @@ const CustomerForm = ({
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-semibold mb-2" htmlFor="tenure">
+                <label className="block text-sm font-semibold mb-2 " htmlFor="tenure">
                   Tenure (months)
                 </label>
                 <input
@@ -159,7 +159,7 @@ const CustomerForm = ({
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold mb-2" htmlFor="date">
+                <label className="block text-sm font-semibold mb-2 " htmlFor="date">
                   Date
                 </label>
                 <input
@@ -168,23 +168,23 @@ const CustomerForm = ({
                   name="date"
                   value={formData.date}
                   onChange={handleInputChangeLocal}
-                  className="w-full px-4 py-3 border border-indigo-300 rounded-xl bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-200 transition-all"
+                  className="w-full px-4 py-3 border border-indigo-300 rounded-xl bg-indigo-50  focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-200 transition-all"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6 text-indigo-900">
-              <label className="flex items-center p-4 bg-indigo-50 rounded-xl border-2 border-transparent hover:border-indigo-300 cursor-pointer transition-all">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6 text-indigo-900 ">
+              <label className="flex items-center p-4 bg-indigo-50 rounded-xl border-2 border-transparent  hover:border-indigo-300 cursor-pointer transition-all">
                 <input
                   type="checkbox"
                   name="seniorCitizen"
                   checked={formData.seniorCitizen}
                   onChange={handleInputChangeLocal}
-                  className="w-5 h-5 text-indigo-600 bg-indigo-50 border-indigo-300 rounded focus:ring-indigo-300"
+                  className="w-5 h-5 text-indigo-600 bg-indigo-50 border-indigo-300 rounded focus:ring-indigo-300 "
                 />
-                <span className="ml-3 text-sm font-medium">Senior Citizen</span>
+                <span className="ml-3 text-sm font-medium ">Senior Citizen</span>
               </label>
-              <label className="flex items-center p-4 bg-indigo-50 rounded-xl border-2 border-transparent hover:border-indigo-300 cursor-pointer transition-all">
+              <label className="flex items-center p-4 bg-indigo-50 rounded-xl border-2 border-transparent  hover:border-indigo-300 cursor-pointer transition-all">
                 <input
                   type="checkbox"
                   name="partner"
@@ -202,35 +202,35 @@ const CustomerForm = ({
                   onChange={handleInputChangeLocal}
                   className="w-5 h-5 text-indigo-600 bg-indigo-50 border-indigo-300 rounded focus:ring-indigo-300"
                 />
-                <span className="ml-3 text-sm font-medium">Has Dependents</span>
+                <span className="ml-3 text-sm font-medium ">Has Dependents</span>
               </label>
             </div>
           </section>
 
           {/* Phone Services */}
-          <section className="bg-green-200 rounded-xl p-6 shadow-sm border border-green-200 text-green-800">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-3 bg-green-100 rounded-xl">
-                <Phone className="w-6 h-6 text-green-800" />
+          <section className="bg-green-200 rounded-xl p-6 shadow-sm border border-green-200 text-green-800 ">
+            <div className="flex items-center gap-3 mb-6 ">
+              <div className="p-3 bg-green-100 rounded-xl ">
+                <Phone className="w-6 h-6 text-green-800 " />
               </div>
               <div>
                 <h4 className="text-2xl font-semibold">Phone Services</h4>
                 <p className="text-green-700 text-sm">Phone and communication services</p>
               </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <label className="flex items-center p-4 bg-green-100 rounded-xl border-2 border-transparent hover:border-green-400 cursor-pointer transition-all">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 ">
+              <label className="flex items-center p-4 bg-green-100 rounded-xl border-2 border-transparent hover:border-green-400 cursor-pointer transition-all ">
                 <input
                   type="checkbox"
                   name="phoneService"
                   checked={formData.phoneService}
                   onChange={handleInputChangeLocal}
-                  className="w-5 h-5 text-green-700 bg-green-100 border-green-200 rounded focus:ring-green-400"
+                  className="w-5 h-5 text-green-700 bg-green-100 border-green-200 rounded focus:ring-green-400 "
                 />
-                <span className="ml-3 text-sm font-medium text-green-800">Phone Service</span>
+                <span className="ml-3 text-sm font-medium text-green-800 ">Phone Service</span>
               </label>
               <div>
-                <label className="block text-sm font-semibold mb-2" htmlFor="multipleLines">
+                <label className="block text-sm font-semibold mb-2 " htmlFor="multipleLines">
                   Multiple Lines
                 </label>
                 <select
@@ -252,19 +252,19 @@ const CustomerForm = ({
           </section>
 
           {/* Internet Services */}
-          <section className="bg-purple-200 rounded-xl p-6 shadow-sm border border-purple-200 text-purple-800">
+          <section className="bg-purple-200 rounded-xl p-6 shadow-sm border border-purple-200 text-purple-800 ">
             <div className="flex items-center gap-3 mb-6">
               <div className="p-3 bg-purple-100 rounded-xl">
-                <Wifi className="w-6 h-6 text-purple-800" />
+                <Wifi className="w-6 h-6 text-purple-800 " />
               </div>
               <div>
-                <h4 className="text-2xl font-semibold">Internet Services</h4>
-                <p className="text-purple-700 text-sm">Internet and digital services</p>
+                <h4 className="text-2xl font-semibold ">Internet Services</h4>
+                <p className="text-purple-700 text-sm ">Internet and digital services</p>
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 text-purple-800">
               <div>
-                <label className="block text-sm font-semibold mb-2" htmlFor="internetService">
+                <label className="block text-sm font-semibold mb-2 " htmlFor="internetService">
                   Internet Service
                 </label>
                 <select
@@ -272,7 +272,7 @@ const CustomerForm = ({
                   name="internetService"
                   value={formData.internetService}
                   onChange={handleInputChangeLocal}
-                  className="w-full px-4 py-3 border border-purple-200 rounded-xl bg-purple-100 focus:outline-none focus:ring-2 focus:ring-purple-300 focus:border-purple-200 transition-all"
+                  className="w-full px-4 py-3 border border-purple-200 rounded-xl bg-purple-100 focus:outline-none focus:ring-2 focus:ring-purple-300 focus:border-purple-200 transition-all "
                 >
                   <option value="Select" disabled>
                     Select
@@ -291,7 +291,7 @@ const CustomerForm = ({
                 { name: 'streamingMovies', label: 'Streaming Movies' },
               ].map(({ name, label }) => (
                 <div key={name}>
-                  <label className="block text-sm font-semibold mb-2" htmlFor={name}>
+                  <label className="block text-sm font-semibold mb-2 " htmlFor={name}>
                     {label}
                   </label>
                   <select
@@ -317,11 +317,11 @@ const CustomerForm = ({
           <section className="bg-orange-200 rounded-xl p-6 shadow-sm border border-orange-200 text-orange-800">
             <div className="flex items-center gap-3 mb-6">
               <div className="p-3 bg-orange-100 rounded-xl">
-                <CreditCard className="w-6 h-6 text-orange-800" />
+                <CreditCard className="w-6 h-6 text-orange-800 " />
               </div>
               <div>
                 <h4 className="text-2xl font-semibold">Contract & Billing</h4>
-                <p className="text-orange-700 text-sm">Payment and contract details</p>
+                <p className="text-orange-700 text-sm ">Payment and contract details</p>
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 text-orange-800">
@@ -354,7 +354,7 @@ const CustomerForm = ({
                   name="paymentMethod"
                   value={formData.paymentMethod}
                   onChange={handleInputChangeLocal}
-                  className="w-full px-4 py-3 border border-orange-200 rounded-xl bg-orange-100 focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-200 transition-all"
+                  className="w-full px-4 py-3 border border-orange-200 rounded-xl bg-orange-100 focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-200 transition-all "
                   required={true}
                 >
                   <option value="Select" disabled>
@@ -367,7 +367,7 @@ const CustomerForm = ({
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-semibold mb-2" htmlFor="monthlyCharges">
+                <label className="block text-sm font-semibold mb-2 " htmlFor="monthlyCharges">
                   Monthly Charges ($) *
                 </label>
                 <input
@@ -378,7 +378,7 @@ const CustomerForm = ({
                   name="monthlyCharges"
                   value={formData.monthlyCharges}
                   onChange={handleInputChangeLocal}
-                  className="w-full px-4 py-3 border border-orange-200 rounded-xl bg-orange-100 focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-200 transition-all"
+                  className="w-full px-4 py-3 border border-orange-200 rounded-xl bg-orange-100 focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-200 transition-all "
                   placeholder="0"
                   autoComplete="off"
                   required={true}
@@ -402,16 +402,16 @@ const CustomerForm = ({
                   required={true}
                 />
               </div>
-              <div className="flex items-center">
-                <label className="flex items-center p-4 bg-orange-100 rounded-xl border-2 border-transparent hover:border-orange-300 cursor-pointer transition-all">
+              <div className="flex items-center ">
+                <label className="flex items-center p-4 bg-orange-100 rounded-xl border-2 border-transparent hover:border-orange-300 cursor-pointer transition-all ">
                   <input
                     type="checkbox"
                     name="paperlessBilling"
                     checked={formData.paperlessBilling}
                     onChange={handleInputChangeLocal}
-                    className="w-5 h-5 text-orange-700 bg-orange-100 border-orange-200 rounded focus:ring-orange-300"
+                    className="w-5 h-5 text-orange-700 bg-orange-100 border-orange-200 rounded focus:ring-orange-300 "
                   />
-                  <span className="ml-3 text-sm font-medium text-orange-800">Paperless Billing</span>
+                  <span className="ml-3 text-sm font-medium text-orange-800 ">Paperless Billing</span>
                 </label>
               </div>
             </div>
@@ -425,7 +425,7 @@ const CustomerForm = ({
                 onClose();
                 resetForm();
               }}
-              className="px-8 py-3 border border-indigo-600 text-indigo-800 rounded-xl hover:bg-indigo-100 transition-colors font-medium"
+              className="px-8 py-3 border border-indigo-600 text-indigo-800 rounded-xl hover:bg-indigo-100 transition-colors font-medium "
             >
               Cancel
             </button>
@@ -438,7 +438,7 @@ const CustomerForm = ({
             >
               {loading ? (
                 <>
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin "></div>
                   Saving...
                 </>
               ) : (
@@ -733,40 +733,40 @@ const CustomerManagement = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-200 via-indigo-150 to-indigo-50 text-indigo-900 selection:bg-indigo-400 selection:text-white">
+    <div className="min-h-screen bg-gradient-to-br from-indigo-200 via-indigo-150 to-indigo-50 text-indigo-900 selection:bg-indigo-400 selection:text-white dark:bg-gray-900 dark:text-white">
       {/* Header */}
-      <header className="bg-indigo-300 p-6 shadow-sm border-b border-indigo-300">
+      <header className="bg-indigo-300 p-6 shadow-sm border-b border-indigo-300 dark:bg-gray-900 dark:text-white">
         <div className="max-w-7xl mx-auto flex items-center justify-center gap-4">
-          <Users className="w-12 h-12 text-indigo-700" />
+          <Users className="w-12 h-12 text-indigo-700  dark:text-white" />
           <h1 className="text-4xl font-extrabold tracking-wide">Customer Management</h1>
         </div>
-        <p className="text-indigo-900 max-w-2xl mx-auto mt-2 text-center text-base">
+        <p className="text-indigo-900 max-w-2xl mx-auto mt-2 text-center text-base dark:text-white">
           Manage customer data for churn prediction analysis. Add, edit, delete, and search customer records.
         </p>
       </header>
 
-      <main className="max-w-7xl mx-auto p-6 flex flex-col gap-8">
+      <main className="max-w-7xl mx-auto p-6 flex flex-col gap-8 dark:bg-gray-900 dark:text-white">
 
         {/* Action Area */}
-        <section className="flex flex-col md:flex-row justify-between items-center gap-6 bg-indigo-100 rounded-2xl shadow-sm p-4 border border-indigo-200">
+        <section className="flex flex-col md:flex-row justify-between items-center gap-6 bg-indigo-100 rounded-2xl shadow-sm p-4 border border-indigo-200 dark:bg-gray-900 dark:text-white">
           <button
             onClick={() => setShowAddForm(true)}
-            className="bg-gradient-to-r from-indigo-500 to-indigo-700 text-white px-6 py-2 rounded-xl hover:from-indigo-600 hover:to-indigo-800 transition-all flex items-center gap-2 font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
+            className="bg-gradient-to-r from-indigo-500 to-indigo-700 text-white px-6 py-2 rounded-xl hover:from-indigo-600 hover:to-indigo-800 transition-all flex items-center gap-2 font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 dark:bg-gray-900 dark:text-white"
           >
-            <Plus className="w-5 h-5" />
+            <Plus className="w-5 h-5 "  />
             Add Customer
           </button>
 
-          <div className="flex items-center gap-4 w-full max-w-md">
-            <div className="relative flex-grow">
-              <Search className="w-5 h-5 absolute left-3 top-1/2 transform -translate-y-1/2 text-indigo-700" />
+          <div className="flex items-center gap-4 w-full max-w-md dark:bg-gray-900 dark:text-white">
+            <div className="relative flex-grow dark:bg-gray-900 dark:text-white ">
+              <Search className="w-5 h-5 absolute left-3 top-1/2 transform -translate-y-1/2 text-indigo-700 dark:text-white" />
               <input
                 type="text"
                 placeholder="Search by Customer ID..."
                 value={searchId}
                 onChange={(e) => setSearchId(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                className="pl-10 pr-4 py-2 w-full rounded-xl border border-indigo-200 bg-indigo-50 placeholder-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-300 transition-all text-indigo-800"
+                className="pl-10 pr-4 py-2 w-full rounded-xl border border-indigo-200 bg-indigo-50 placeholder-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-300 transition-all text-indigo-800 dark:bg-gray-900 dark:text-white"
                 aria-label="Search Customer ID"
                 autoComplete="off"
                 spellCheck={false}
@@ -776,7 +776,7 @@ const CustomerManagement = () => {
               ref={searchBtnRef}
               onClick={handleSearch}
               className={`px-4 py-2 rounded-xl text-white bg-gradient-to-r from-purple-500 to-purple-700 hover:from-purple-600 hover:to-purple-800 transition-all font-semibold focus:outline-none focus:ring-2 focus:ring-purple-300 ${
-                searchClicked ? 'ring-4 ring-purple-300 ring-opacity-60' : ''
+                searchClicked ? 'ring-4 ring-purple-300 ring-opacity-60 ' : ''
               }`}
               aria-label="Execute Search"
             >
@@ -786,15 +786,15 @@ const CustomerManagement = () => {
         </section>
 
         {/* Customer List Header and Total Customers */}
-        <section className="bg-indigo-100 rounded-2xl shadow-sm border border-indigo-200 max-h-[60vh] overflow-y-auto">
-          <header className="bg-gradient-to-r from-indigo-300 to-indigo-300 p-4 border-b border-indigo-200 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-            <h2 className="text-2xl font-bold text-indigo-800 flex items-center gap-2">
-              <Users className="w-6 h-6 text-indigo-700" />
-              Customer List
+        <section className="bg-indigo-100 rounded-2xl shadow-sm border border-indigo-200 dark:bg-gray-900 dark:text-white max-h-[60vh] overflow-y-auto  ">
+          <header className="bg-gradient-to-r from-indigo-300 to-indigo-300 p-4 border-b border-indigo-200 flex flex-col md:flex-row md:items-center md:justify-between gap-2 dark:bg-gray-900 dark:text-white">
+            <h2 className="text-2xl font-bold text-indigo-800 flex items-center gap-2 ">
+              <Users className="w-6 h-6 text-indigo-700  dark:text-white" />
+              <p className=' dark:text-white'>Customer List</p>
             </h2>
           </header>
-    <div className="p-4 border-b border-indigo-200">
-        <div className="bg-indigo-50 text-indigo-800 px-4 py-2 rounded-lg shadow-sm inline-block font-semibold">
+    <div className="p-4 border-b border-indigo-200 dark:bg-gray-900 dark:text-white">
+        <div className="bg-indigo-50 text-indigo-800 px-4 py-2 rounded-lg shadow-sm inline-block font-semibold dark:bg-gray-900 dark:text-white">
     Total Customers: {customers.length}
       </div>
       </div>
@@ -803,41 +803,41 @@ const CustomerManagement = () => {
 
           {/* Customer Table or Loading / No Data */}
           {loading ? (
-            <div className="p-8 text-center text-indigo-700">
-              <div className="animate-spin rounded-full h-12 w-12 border-4 border-indigo-700 border-t-transparent mx-auto mb-4"></div>
-              <p className="text-xl font-semibold">Loading customers...</p>
+            <div className="p-8 text-center text-indigo-700 dark:bg-gray-900 dark:text-white">
+              <div className="animate-spin rounded-full h-12 w-12 border-4 border-indigo-700 border-t-transparent mx-auto mb-4 dark:bg-gray-900 dark:text-white"></div>
+              <p className="text-xl font-semibold dark:bg-gray-900 dark:text-white">Loading customers...</p>
             </div>
           ) : filteredCustomers.length === 0 ? (
-            <div className="p-8 text-center text-indigo-700">
-              <Users className="w-16 h-16 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold mb-2">No customers found</h3>
-              <p className="text-indigo-600 text-sm">{searchId ? `No customers match "${searchId}"` : 'Add your first customer to get started'}</p>
+            <div className="p-8 text-center text-indigo-700 dark:bg-gray-900 dark:text-white">
+              <Users className="w-16 h-16 mx-auto mb-4 dark:bg-gray-900 dark:text-white" />
+              <h3 className="text-xl font-semibold mb-2 dark:bg-gray-900 dark:text-white">No customers found</h3>
+              <p className="text-indigo-600 text-sm dark:bg-gray-900 dark:text-white">{searchId ? `No customers match "${searchId}"` : 'Add your first customer to get started'}</p>
               {searchId && (
                 <button
                   onClick={() => {
                     setSearchId('');
                     setFilteredCustomers(customers);
                   }}
-                  className="mt-4 px-4 py-2 bg-indigo-500 text-white rounded-xl hover:bg-indigo-600 transition-colors"
+                  className="mt-4 px-4 py-2 bg-indigo-500 text-white rounded-xl hover:bg-indigo-600 transition-colors dark:bg-gray-900 dark:text-white"
                 >
                   Clear Search
                 </button>
               )}
             </div>
           ) : (
-            <div className="overflow-x-hidden">
-              <table className="w-full table-fixed border-collapse">
-                <thead className="bg-indigo-300 border-b border-indigo-200 sticky top-0 z-10">
+            <div className="overflow-x-hidden dark:bg-gray-900 dark:text-white">
+              <table className="w-full table-fixed border-collapse dark:bg-gray-900 dark:text-white">
+                <thead className="bg-indigo-300 border-b border-indigo-200 sticky top-0 z-10 dark:bg-gray-900 dark:text-white">
                   <tr>
-                    <th className="p-3 text-left text-sm font-semibold text-indigo-800 uppercase tracking-wide w-32">Customer ID</th>
-                    <th className="p-3 text-left text-sm font-semibold text-indigo-800 uppercase tracking-wide max-w-[180px] truncate">Customer Name</th>
-                    <th className="p-3 text-left text-sm font-semibold text-indigo-800 uppercase tracking-wide w-44">Contact</th>
-                    <th className="p-3 text-left text-sm font-semibold text-indigo-800 uppercase tracking-wide w-44">Services</th>
-                    <th className="p-3 text-left text-sm font-semibold text-indigo-800 uppercase tracking-wide w-36">Date</th>
-                    <th className="p-3 text-left text-sm font-semibold text-indigo-800 uppercase tracking-wide w-32">Actions</th>
+                    <th className="p-3 text-left text-sm font-semibold text-indigo-800 uppercase tracking-wide w-32 dark:bg-gray-900 dark:text-white">Customer ID</th>
+                    <th className="p-3 text-left text-sm font-semibold text-indigo-800 uppercase tracking-wide max-w-[180px] truncate dark:bg-gray-900 dark:text-white">Customer Name</th>
+                    <th className="p-3 text-left text-sm font-semibold text-indigo-800 uppercase tracking-wide w-44 dark:bg-gray-900 dark:text-white">Contact</th>
+                    <th className="p-3 text-left text-sm font-semibold text-indigo-800 uppercase tracking-wide w-44 dark:bg-gray-900 dark:text-white">Services</th>
+                    <th className="p-3 text-left text-sm font-semibold text-indigo-800 uppercase tracking-wide w-36 dark:bg-gray-900 dark:text-white">Date</th>
+                    <th className="p-3 text-left text-sm font-semibold text-indigo-800 uppercase tracking-wide w-32 dark:bg-gray-900 dark:text-white">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-indigo-100 max-w-full">
+                <tbody className="bg-white divide-y divide-indigo-100 max-w-full dark:bg-gray-900 dark:text-white">
                   {filteredCustomers.map((customer, index) => {
                     const isHighlighted = customer.id === highlightedCustomerId;
                     // Normalize service flags: some APIs send 0/1, '0'/'1', true/false
@@ -849,45 +849,45 @@ const CustomerManagement = () => {
                         key={customer.id || index}
                         className={`cursor-default select-text transition-colors ${isHighlighted ? 'bg-yellow-200' : 'hover:bg-indigo-50'}`}
                       >
-                        <td className="p-3 whitespace-nowrap max-w-[150px]">
-                          <div className="flex items-center">
-                            <div className="p-2 bg-indigo-50 rounded-lg mr-3">
-                              <User className="w-5 h-5 text-indigo-700" />
+                        <td className="p-3 whitespace-nowrap max-w-[150px] ">
+                          <div className="flex items-center dark:bg-gray-900 dark:text-white">
+                            <div className="p-2 bg-indigo-50 rounded-lg mr-3 dark:bg-gray-900 dark:text-white">
+                              <User className="w-5 h-5 text-indigo-700 dark:bg-gray-900 dark:text-white" />
                             </div>
-                            <span className="text-sm font-bold text-indigo-800 truncate">{customer.customerId}</span>
+                            <span className="text-sm font-bold text-indigo-800 truncate dark:bg-gray-900 dark:text-white">{customer.customerId}</span>
                           </div>
                         </td>
-                        <td className="p-3 truncate max-w-[180px] whitespace-nowrap">
-                          <span className="text-sm font-medium text-indigo-800">{customer.customerName}</span>
+                        <td className="p-3 truncate max-w-[180px] whitespace-nowrap dark:bg-gray-900 dark:text-white">
+                          <span className="text-sm font-medium text-indigo-800 dark:bg-gray-900 dark:text-white">{customer.customerName}</span>
                         </td>
-                        <td className="p-3 whitespace-nowrap text-sm text-indigo-800">{customer.contact}</td>
-                        <td className="p-3 whitespace-nowrap">
-                          <div className="flex flex-wrap gap-2">
+                        <td className="p-3 whitespace-nowrap text-sm text-indigo-800 dark:bg-gray-900 dark:text-white">{customer.contact}</td>
+                        <td className="p-3 whitespace-nowrap dark:bg-gray-900 dark:text-white">
+                          <div className="flex flex-wrap gap-2 dark:bg-gray-900 dark:text-white">
                             {hasPhone && (
-                              <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-200 text-green-800">
-                                <Phone className="w-3 h-3 mr-1" />
+                              <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-200 text-green-800 dark:bg-gray-900 dark:text-white">
+                                <Phone className="w-3 h-3 mr-1 dark:bg-gray-900 dark:text-white" />
                                 Phone
                               </span>
                             )}
                             {hasInternet && (
-                              <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-purple-200 text-purple-800">
-                                <Wifi className="w-3 h-3 mr-1" />
+                              <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-purple-200 text-purple-800 dark:bg-gray-900 dark:text-white">
+                                <Wifi className="w-3 h-3 mr-1 dark:bg-gray-900 dark:text-white" />
                                 Internet
                               </span>
                             )}
                           </div>
                         </td>
-                        <td className="p-3 whitespace-nowrap text-sm text-indigo-800">{formatDate(customer.date)}</td>
-                        <td className="p-3 whitespace-nowrap text-sm font-medium flex space-x-3">
+                        <td className="p-3 whitespace-nowrap text-sm text-indigo-800 dark:bg-gray-900 dark:text-white">{formatDate(customer.date)}</td>
+                        <td className="p-3 whitespace-nowrap text-sm font-medium flex space-x-3 dark:bg-gray-900 dark:text-white">
                           <button
                             onClick={() => {
                               handleEdit(customer);
                             }}
-                            className="text-indigo-700 hover:text-indigo-900 transition-colors p-2 hover:bg-indigo-100 rounded-lg"
+                            className="text-indigo-700 hover:text-indigo-900 transition-colors p-2 hover:bg-indigo-100 rounded-lg dark:bg-gray-900 dark:text-white"
                             title="Edit Customer"
                             aria-label={`Edit customer ${customer.customerId}`}
                           >
-                            <Edit className="w-5 h-5" />
+                            <Edit className="w-5 h-5 dark:bg-gray-900 dark:text-white" />
                           </button>
                           <button
                             onClick={() => handleDelete(customer.id)}
@@ -939,21 +939,21 @@ const CustomerManagement = () => {
 
         {/* Delete Confirmation Modal */}
         {showDeleteConfirm && (
-          <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 p-4">
-            <div className="bg-indigo-100 rounded-2xl p-6 max-w-sm w-full shadow-sm border border-indigo-200 text-indigo-900">
-              <h3 className="text-xl font-semibold mb-3 flex items-center gap-2">
-                <AlertCircle className="w-5 h-5 text-yellow-700" />
+          <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 p-4 dark:bg-gray-900 dark:text-white">
+            <div className="bg-indigo-100 rounded-2xl p-6 max-w-sm w-full shadow-sm border border-indigo-200 text-indigo-900 dark:bg-gray-900 dark:text-white">
+              <h3 className="text-xl font-semibold mb-3 flex items-center gap-2 dark:bg-gray-900 dark:text-white">
+                <AlertCircle className="w-5 h-5 text-yellow-700 dark:bg-gray-900 dark:text-white" />
                 Confirm Delete
               </h3>
-              <p className="mb-4">Are you sure you want to delete this customer?</p>
-              <div className="flex justify-end gap-3">
+              <p className="mb-4 dark:bg-gray-900 dark:text-white">Are you sure you want to delete this customer?</p>
+              <div className="flex justify-end gap-3 dark:bg-gray-900 dark:text-white">
                 <button
                   onClick={cancelDelete}
-                  className="px-4 py-2 border border-indigo-600 rounded-xl hover:bg-indigo-100 transition-colors font-medium"
+                  className="px-4 py-2 border border-indigo-600 rounded-xl hover:bg-indigo-100 transition-colors font-medium dark:bg-gray-900 dark:text-white"
                 >
                   Cancel
                 </button>
-                <button onClick={confirmDelete} className="px-4 py-2 bg-red-600 rounded-xl hover:bg-red-700 transition-colors font-medium text-white">
+                <button onClick={confirmDelete} className="px-4 py-2 bg-red-600 rounded-xl hover:bg-red-700 transition-colors font-medium text-white ">
                   OK
                 </button>
               </div>
@@ -963,20 +963,20 @@ const CustomerManagement = () => {
 
         {/* Notifications */}
         {showNotification && (
-          <div className="fixed top-6 left-1/2 transform -translate-x-1/2 z-50 max-w-xl w-full">
+          <div className="fixed top-6 left-1/2 transform -translate-x-1/2 z-50 max-w-xl w-full dark:bg-gray-900 dark:text-white">
             <div
               className={`flex items-center gap-3 px-6 py-3 rounded-xl shadow-md border-l-4 ${
                 notificationType === 'success'
-                  ? 'bg-green-200 border-green-400 text-green-800'
+                  ? 'bg-green-200 border-green-400 text-green-800 dark:bg-gray-900 dark:text-white'
                   : notificationType === 'error'
-                  ? 'bg-red-200 border-red-400 text-red-800'
-                  : 'bg-indigo-200 border-indigo-400 text-indigo-800'
-              }`}
+                  ? 'bg-red-200 border-red-400 text-red-800 dark:bg-gray-900 dark:text-white'
+                  : 'bg-indigo-200 border-indigo-400 text-indigo-800 dark:bg-gray-900 dark:text-white'
+              }dark:bg-gray-900 dark:text-white`}
             >
-              {notificationType === 'success' && <CheckCircle className="w-5 h-5 text-green-700" />}
-              {notificationType === 'error' && <XCircle className="w-5 h-5 text-red-700" />}
-              {notificationType === 'info' && <AlertCircle className="w-5 h-5 text-indigo-700" />}
-              <span className="font-medium text-sm break-words">{notificationMessage}</span>
+              {notificationType === 'success' && <CheckCircle className="w-5 h-5 text-green-700 dark:bg-gray-900 dark:text-white" />}
+              {notificationType === 'error' && <XCircle className="w-5 h-5 text-red-700 dark:bg-gray-900 dark:text-white" />}
+              {notificationType === 'info' && <AlertCircle className="w-5 h-5 text-indigo-700 dark:bg-gray-900 dark:text-white" />}
+              <span className="font-medium text-sm break-words dark:bg-gray-900 dark:text-white">{notificationMessage}</span>
             </div>
           </div>
         )}

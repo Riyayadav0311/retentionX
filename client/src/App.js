@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Routes, Route, Navigate, Link, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { LampDesk } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 // Public components
 import { Background } from "./components/background/background";
@@ -39,7 +40,7 @@ function LandingPage({ heroData, heroCount, setHeroCount, playStatus, setPlaySta
 // ------------------- Dashboard Layout -------------------
 function DashboardLayout() {
   const [darkMode, setDarkMode] = useState(false);
-
+  const navigate = useNavigate();
   useEffect(() => {
     if (darkMode) {
       document.documentElement.classList.add("dark");
@@ -52,22 +53,27 @@ function DashboardLayout() {
     <div className="min-h-screen flex flex-col bg-gray-100 dark:bg-gray-800">
       {/* Top navbar */}
       <nav className="bg-blue-900 text-white px-6 py-4 shadow flex items-center justify-between">
-        <div className="text-xl font-bold">📡 Telecom Portal</div>
+        <div className="text-xl font-bold">📡 TelecomAnalytics</div>
 
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-12">
           <Link to="/dashboard">Dashboard</Link>
           <Link to="/customers">Customer Management</Link>
           <Link to="/prediction">Prediction Model</Link>
+          <Link to="/report">Reports</Link>
+          
 
           {/* 🌙 Dark Mode Toggle (only in dashboard) */}
           <button
             onClick={() => setDarkMode(!darkMode)}
-            className="p-2 bg-white dark:bg-gray-700 rounded-full shadow-md"
+            className="p-3 bg-white dark:bg-gray-700 rounded-full shadow-md"
           >
             <LampDesk
               size={22}
               className={darkMode ? "text-yellow-400" : "text-gray-600"}
             />
+          </button>
+          <button onClick={() => navigate("/")}>
+            <p className="bg-red-500 font-bold p-3 rounded-xl">Sign Out</p>
           </button>
         </div>
       </nav>
@@ -79,6 +85,7 @@ function DashboardLayout() {
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/customers" element={<CustomerManagement />} />
             <Route path="/prediction" element={<Prediction />} />
+            
           </Routes>
         </div>
       </main>

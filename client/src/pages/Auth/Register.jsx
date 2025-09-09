@@ -119,10 +119,7 @@ const Register = () => {
                 <BarChart3 className="w-5 h-5 text-blue-400 mr-3" />
                 <span>See churn risk predictions instantly</span>
               </div>
-              <div className="flex items-center text-blue-200">
-                <Shield className="w-5 h-5 text-blue-400 mr-3" />
-                <span>Secure login for admin and analysts</span>
-              </div>
+              
               <div className="flex items-center text-blue-200">
                 <Users className="w-5 h-5 text-blue-400 mr-3" />
                 <span>Track recent high-risk customers</span>
@@ -266,9 +263,7 @@ const Register = () => {
                 </button>
 
                 <div className="text-center pt-4" data-aos="fade-up" data-aos-delay="900">
-                  <p className="text-blue-300 text-xs mb-3">
-                    By registering, you agree to our Terms of Service and Privacy Policy
-                  </p>
+                  
                   <Link 
                     to="/login" 
                     className="text-blue-300 hover:text-blue-200 text-sm transition-colors duration-200 hover:underline"
@@ -281,7 +276,7 @@ const Register = () => {
 
             {/* Footer */}
             <div className="text-center mt-6 text-blue-400/60 text-xs">
-              <p>© 2024 TelecomAnalytics. Enterprise Analytics Platform.</p>
+              <p>© 2025 TelecomAnalytics. Enterprise Analytics Platform.</p>
              
             </div>
           </div>
