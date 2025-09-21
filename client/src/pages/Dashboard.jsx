@@ -176,7 +176,7 @@ export default function Dashboard() {
 
         // 2. Get Recent Predictions from Database
         try {
-          const predictionsResponse = await fetch('http://127.0.0.1:5000/api/predictions/recent?limit=20');
+          const predictionsResponse = await fetch('http://127.0.0.1:5000/api/predictions/recent?limit=1000');
           if (predictionsResponse.ok) {
             const predictionsData = await predictionsResponse.json();
             setRecentPredictions(predictionsData);

@@ -10,6 +10,9 @@ import pandas as pd
 import numpy as np
 import joblib
 from sklearn.preprocessing import LabelEncoder
+from flask import send_file
+import csv
+from io import StringIO
 
 # ---------------------- Flask App Setup ----------------------
 app = Flask(__name__)
@@ -45,7 +48,7 @@ def init_customer_database():
     """Initialize the customer database with customer and predictions tables"""
     conn = get_customer_db_connection()
     
-    # Existing customers table creation (keep your existing code)
+    # customers table creation 
     conn.execute('''
         CREATE TABLE IF NOT EXISTS customers (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -77,7 +80,7 @@ def init_customer_database():
         )
     ''')
     
-    # NEW: Create predictions table
+    # Create predictions table
     conn.execute('''
         CREATE TABLE IF NOT EXISTS predictions (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -96,7 +99,7 @@ def init_customer_database():
    
 
 def calculate_churn_probability(customer_data):
-    """Simple churn probability logic (replace with ML model if needed)"""
+    """Simple churn probability logic """
     score = 0.0
 
     if customer_data.get('seniorCitizen'):
@@ -483,7 +486,7 @@ def get_customer_stats():
         return jsonify({'error': 'Internal server error'}), 500
     
 # ---------------------- Prediction Endpoint ----------------------
-# Replace your existing /api/predict/churn endpoint with this updated version:
+# Replace your existing /api/predict/churn endpoint 
 @app.route('/api/predict/churn', methods=['POST'])
 def predict_churn():
     try:
@@ -593,6 +596,113 @@ def load_ml_model():
         logger.error(f"Error loading ML model: {str(e)}")
         return False
 
+@app.route('/api/predictions/export-csv', methods=['GET'])
+def export_predictions_csv():
+    try:
+        conn = get_customer_db_connection()
+        
+        # Get all predictions with customer details
+        predictions = conn.execute('''
+            SELECT 
+                c.customerId,
+                c.customerName,
+                c.contact,
+                c.gender,
+                c.tenure,
+                c.contract,
+                c.monthlyCharges,
+                c.totalCharges,
+                c.internetService,
+                c.paymentMethod,
+                p.churn as churn_probability,
+                p.confidence,
+                p.riskLevel,
+                p.created_at as prediction_date
+            FROM predictions p
+            JOIN customers c ON p.customerId = c.customerId
+            ORDER BY p.created_at DESC
+        ''').fetchall()
+        
+        conn.close()
+        
+        if not predictions:
+            return jsonify({'error': 'No predictions found'}), 404
+        
+        # Create CSV content
+        output = StringIO()
+        writer = csv.writer(output)
+        
+        # Write headers
+        writer.writerow([
+            'Customer ID', 'Customer Name', 'Contact', 'Gender', 'Tenure (Months)',
+            'Contract Type', 'Monthly Charges', 'Total Charges', 'Internet Service',
+            'Payment Method', 'Churn Probability', 'Confidence Score', 'Risk Level', 
+            'Prediction Date'
+        ])
+        
+        # Write data rows
+        for prediction in predictions:
+            writer.writerow([
+                prediction['customerId'],
+                prediction['customerName'],
+                prediction['contact'],
+                prediction['gender'],
+                prediction['tenure'],
+                prediction['contract'],
+                f"${prediction['monthlyCharges']:.2f}",
+                f"${prediction['totalCharges']:.2f}",
+                prediction['internetService'],
+                prediction['paymentMethod'],
+                f"{prediction['churn_probability']:.1%}",
+                f"{prediction['confidence']:.1%}",
+                prediction['riskLevel'],
+                prediction['prediction_date']
+            ])
+        
+        # Create response
+        output.seek(0)
+        csv_content = output.getvalue()
+        output.close()
+        
+        # Generate filename with timestamp
+        from datetime import datetime
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        filename = f"churn_predictions_report_{timestamp}.csv"
+        
+        return app.response_class(
+            csv_content,
+            mimetype='text/csv',
+            headers={"Content-disposition": f"attachment; filename={filename}"}
+        )
+        
+    except Exception as e:
+        logger.error(f"Error exporting predictions CSV: {str(e)}")
+        return jsonify({'error': 'Internal server error'}), 500
+
+@app.route('/api/predictions/export-stats', methods=['GET'])
+def get_export_stats():
+    try:
+        conn = get_customer_db_connection()
+        
+        stats = conn.execute('''
+            SELECT 
+                COUNT(*) as total_predictions,
+                COUNT(CASE WHEN p.riskLevel = 'High' THEN 1 END) as high_risk_count,
+                COUNT(CASE WHEN p.riskLevel = 'Medium' THEN 1 END) as medium_risk_count,
+                COUNT(CASE WHEN p.riskLevel = 'Low' THEN 1 END) as low_risk_count,
+                AVG(p.churn) as avg_churn_probability,
+                MIN(p.created_at) as first_prediction,
+                MAX(p.created_at) as last_prediction
+            FROM predictions p
+        ''').fetchone()
+        
+        conn.close()
+        
+        return jsonify(dict(stats)), 200
+        
+    except Exception as e:
+        logger.error(f"Error fetching export stats: {str(e)}")
+        return jsonify({'error': 'Internal server error'}), 500
 
 # ---------------------- Misc Endpoints ----------------------
 @app.route('/api/health', methods=['GET'])
