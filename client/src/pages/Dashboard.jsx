@@ -222,10 +222,7 @@ export default function Dashboard() {
               <Target className="w-5 h-5" />
               <span className="text-sm">100% Real Data</span>
             </div>
-            <div className="flex items-center gap-2 text-blue-400">
-              <Brain className="w-5 h-5" />
-              <span className="text-sm">AI Predictions</span>
-            </div>
+            
             <div className="flex items-center gap-2 text-purple-400">
               <Shield className="w-5 h-5" />
               <span className="text-sm">Risk Assessment</span>

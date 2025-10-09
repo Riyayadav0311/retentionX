@@ -31,14 +31,14 @@ export default function Prediction() {
         throw new Error(errorData.message || 'Failed to fetch customer data');
       }
 
-      const customerData = await customerResponse.json();
-      setCustomerData(customerData);
+      const fetchedCustomerData = await customerResponse.json();
+      setCustomerData(fetchedCustomerData);
 
       // Step 2: Send customer ID to ML model for churn prediction
       const predictionResponse = await fetch("http://127.0.0.1:5000/api/predict/churn", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ customerId: customerId })
+        body: JSON.stringify(fetchedCustomerData)
       });
 
       if (!predictionResponse.ok) {
@@ -50,11 +50,11 @@ export default function Prediction() {
 
       // Step 3: Format the prediction results
       const formattedPrediction = {
-        churnProbability: predictionData.churn_probability,
-        riskLevel: predictionData.risk_level,
-        confidenceScore: predictionData.confidence_score,
-        keyFactors: predictionData.feature_importance || [],
-        recommendations: generateRecommendations(predictionData, customerData)
+        churnProbability: predictionData.churnProbability,
+        riskLevel: predictionData.riskLevel,
+        confidenceScore: predictionData.confidence,
+        keyFactors: predictionData.featureImportance || [],
+        recommendations: generateRecommendations(predictionData, fetchedCustomerData)
       };
 
       setPrediction(formattedPrediction);
@@ -71,7 +71,7 @@ export default function Prediction() {
   // Generate personalized recommendations based on prediction and customer data
   const generateRecommendations = (predictionData, customerData) => {
     const recommendations = [];
-    const probability = predictionData.churn_probability;
+    const probability = predictionData.churnProbability;
 
     // High-risk customers (>70% churn probability)
     if (probability >= 0.7) {
@@ -274,7 +274,7 @@ export default function Prediction() {
                 
                 <div className="flex items-center justify-center gap-2 text-gray-400">
                   <Shield className="w-4 h-4" />
-                  <span className="text-sm">Model Confidence: {Math.round(prediction.confidenceScore * 100)}%</span>
+                  <span className="text-sm">Model Confidence: {Math.round(prediction.confidenceScore)}%</span>
                 </div>
               </div>
             </div>
@@ -366,7 +366,7 @@ export default function Prediction() {
           </div>
         )}
       </div>
-    
+      <Footer />
     </div>
   );
 }
