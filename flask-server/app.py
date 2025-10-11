@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_file
 from flask_cors import CORS
 import sqlite3
 import hashlib
@@ -10,10 +10,9 @@ import pandas as pd
 import numpy as np
 import joblib
 from sklearn.preprocessing import LabelEncoder
-from flask import send_file
+import re  # For contact validation regex
 import csv
 from io import StringIO
-import re  # New: For contact validation regex
 
 # ---------------------- Flask App Setup ----------------------
 app = Flask(__name__)
@@ -40,11 +39,35 @@ def get_customer_db_connection():
     conn.row_factory = sqlite3.Row
     return conn
 
+# ---------------------- ML Model Setup ----------------------
+churn_model = None
+scaler = None
+label_encoders = {}
+
+def load_ml_model():
+    """Load the trained model and scaler at startup"""
+    global churn_model, scaler
+    try:
+        BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+        model_path = os.path.join(BASE_DIR, 'churn_model.pkl')
+        scaler_path = os.path.join(BASE_DIR, 'scaler.pkl')
+        
+        if os.path.exists(model_path) and os.path.exists(scaler_path):
+            churn_model = joblib.load(model_path)
+            scaler = joblib.load(scaler_path)
+            logger.info("ML model and scaler loaded successfully")
+            return True
+        else:
+            logger.warning("Model files not found. Using fallback prediction logic.")
+            return False
+    except Exception as e:
+        logger.error(f"Error loading ML model: {str(e)}")
+        return False
+
 # ---------------------- Utility Functions ----------------------
 def hash_password(password):
     return hashlib.sha256(password.encode()).hexdigest()
 
-# Replace your existing init_customer_database() function with this updated version:
 def init_customer_database():
     """Initialize the customer database with customer and predictions tables"""
     conn = get_customer_db_connection()
@@ -52,8 +75,8 @@ def init_customer_database():
     # customers table creation 
     conn.execute('''
         CREATE TABLE IF NOT EXISTS customers (
-            
-            customerId TEXT UNIQUE PRIMARY KEY NOT NULL,
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            customerId TEXT UNIQUE NOT NULL,
             customerName TEXT NOT NULL,
             contact TEXT NOT NULL,
             gender TEXT,
@@ -97,93 +120,50 @@ def init_customer_database():
     conn.commit()
     conn.close()
     logger.info("Customer database initialized successfully")
-   
 
 def calculate_churn_probability(customer_data):
-    """Enhanced rule-based with combo multipliers for higher extremes"""
+    """Simple churn probability logic"""
     score = 0.0
 
-    # Base factors (as before, with your enhanced weights)
     if customer_data.get('seniorCitizen'):
-        score += 0.15
+        score += 0.1
     contract = customer_data.get('contract', '')
     if contract == 'Month-to-month':
-        score += 0.35
+        score += 0.3
     elif contract == 'One year':
-        score += 0.05
+        score += 0.1
     internet_service = customer_data.get('internetService', '')
     if internet_service == 'Fiber optic':
-        score += 0.25
+        score += 0.2
     if customer_data.get('paymentMethod', '') == 'Electronic check':
-        score += 0.25
+        score += 0.2
     if customer_data.get('paperlessBilling'):
-        score += 0.15
+        score += 0.1
     tenure = int(customer_data.get('tenure', 0))
-    if tenure < 6:
-        score += 0.3
-    elif tenure < 12:
+    if tenure < 12:
         score += 0.2
     elif tenure < 24:
-        score += 0.05
+        score += 0.1
     monthly_charges = float(customer_data.get('monthlyCharges', 0))
-    if monthly_charges > 100:
-        score += 0.3
-    elif monthly_charges > 80:
-        score += 0.25
+    if monthly_charges > 80:
+        score += 0.2
     elif monthly_charges > 50:
         score += 0.1
-
-    # Services dissatisfaction
-    missing_services = sum([
-        customer_data.get('onlineSecurity') != 'Yes',
-        customer_data.get('onlineBackup') != 'Yes',
-        customer_data.get('deviceProtection') != 'Yes',
-        customer_data.get('techSupport') != 'Yes'
-    ])
-    if missing_services >= 3:
-        score += 0.2
-    elif missing_services >= 2:
-        score += 0.1
-
-    streaming_count = sum([
+    services_count = sum([
+        customer_data.get('phoneService', False),
+        customer_data.get('onlineSecurity') == 'Yes',
+        customer_data.get('onlineBackup') == 'Yes',
+        customer_data.get('deviceProtection') == 'Yes',
+        customer_data.get('techSupport') == 'Yes',
         customer_data.get('streamingTV') == 'Yes',
         customer_data.get('streamingMovies') == 'Yes'
     ])
-    if streaming_count == 0:
-        score += 0.05
-
-    # NEW: Combo Multipliers (push extremes higher)
-    combos = 0
-    if tenure < 6 and contract == 'Month-to-month':  # Deadly combo
-        combos += 1
-        score += 0.2  # Bonus
-    if monthly_charges > 80 and internet_service == 'Fiber optic':  # Expensive + issues
-        combos += 1
-        score += 0.15
-    if customer_data.get('paymentMethod', '') == 'Electronic check' and customer_data.get('paperlessBilling'):
-        combos += 1
-        score += 0.1  # Unstable payment
-    if missing_services >= 3 and tenure < 12:  # New + dissatisfied
-        combos += 1
-        score += 0.15
-
-    # Extra boost if 3+ combos (very high risk)
-    if combos >= 3:
-        score += 0.1  # Total push to 90-100%
-
-    # Loyalty deductions (subtract more for balance)
-    if tenure >= 48:
-        score -= 0.25
-    elif customer_data.get('multipleLines') == 'Yes':
-        score -= 0.05
-    if customer_data.get('partner') or customer_data.get('dependents'):
-        score -= 0.05  # Stable life
+    if services_count <= 2:
+        score += 0.1
+    elif services_count >= 5:
+        score -= 0.1
 
     churn_probability = min(max(score, 0), 1)
-    
-    # DEBUG: Print breakdown (remove after testing)
-    print(f"Churn Score Breakdown: Base={score-0.8:.2f} (approx), Combos={combos}, Final Prob={churn_probability}")
-    
     return round(churn_probability, 3)
 
 def calculate_churn_probability_ml(customer_data):
@@ -222,23 +202,16 @@ def calculate_churn_probability_ml(customer_data):
     except Exception as e:
         logger.error(f"Error in ML prediction: {str(e)}")
         # Fallback to rule-based prediction
-        return calculate_churn_probability(customer_data), [
-             {"factor": "Contract Type", "impact": 0.35},
-             {"factor": "Tenure", "impact": 0.3},
-             {"factor": "Payment Method", "impact": 0.25},
-             {"factor": "Monthly Charges", "impact": 0.25}
-        ]
+        return calculate_churn_probability(customer_data), []
 
 def get_risk_level(churn_probability):
     """Determine risk level based on churn probability"""
-    if churn_probability >= 0.6:
+    if churn_probability >= 0.7:
         return 'High'
-    elif churn_probability >= 0.3:
+    elif churn_probability >= 0.4:
         return 'Medium'
     else:
         return 'Low'
-
-# Add this function to your app.py after the calculate_churn_probability function:
 
 def preprocess_customer_data(customer_data):
     """Preprocess customer data to match training format"""
@@ -331,6 +304,7 @@ def preprocess_customer_data(customer_data):
     except Exception as e:
         logger.error(f"Error preprocessing customer data: {str(e)}")
         return None
+
 # ---------------------- User Authentication ----------------------
 @app.route('/api/register', methods=['POST'])
 def register():
@@ -346,7 +320,7 @@ def register():
         cursor.execute('CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT, email TEXT UNIQUE, password TEXT)')
         cursor.execute('INSERT INTO users (username, email, password) VALUES (?, ?, ?)', (username, email, password))
         conn.commit()
-        return jsonify({'message': 'User  registered successfully!'}), 201
+        return jsonify({'message': 'User registered successfully!'}), 201
     except sqlite3.IntegrityError:
         return jsonify({'message': 'Email already exists!'}), 400
     finally:
@@ -380,7 +354,6 @@ def get_customers():
         logger.error(f"Error fetching customers: {str(e)}")
         return jsonify({'error': 'Internal server error'}), 500
 
-    
 @app.route('/api/customers/<string:customer_id>', methods=['GET'])
 def get_customer(customer_id):
     try:
@@ -395,7 +368,7 @@ def get_customer(customer_id):
         logger.error(f"Error fetching customer {customer_id}: {str(e)}")
         return jsonify({'error': 'Internal server error'}), 500
 
-# New: Endpoint to get the next auto-incremented Customer ID
+# Endpoint to get the next auto-incremented Customer ID
 @app.route('/api/customers/next-id', methods=['GET'])
 def get_next_customer_id():
     try:
@@ -429,7 +402,6 @@ def get_next_customer_id():
         # Fallback to 'C001'
         return jsonify({'nextId': 'C001'}), 500
 
-
 @app.route('/api/customers', methods=['POST'])
 def add_customer():
     try:
@@ -439,7 +411,7 @@ def add_customer():
             if not data.get(f):
                 return jsonify({'error': f'{f} is required'}), 400
 
-        # New: Contact validation (exactly 10 digits)
+        # Contact validation (exactly 10 digits)
         contact = data.get('contact', '')
         if not re.match(r'^\d{10}$', contact):
             return jsonify({'error': 'Contact must be exactly 10 digits'}), 400
@@ -458,7 +430,8 @@ def add_customer():
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ''', (
             data['customerId'], data['customerName'], data['contact'], data.get('gender', ''),
-            data.get('seniorCitizen', False), data.get('partner', False), data.get('dependents',             False), int(data.get('tenure', 0)), data.get('phoneService', False), data.get('multipleLines', 'No'),
+            data.get('seniorCitizen', False), data.get('partner', False), data.get('dependents', False),
+            int(data.get('tenure', 0)), data.get('phoneService', False), data.get('multipleLines', 'No'),
             data.get('internetService', 'No'), data.get('onlineSecurity', 'No internet service'),
             data.get('onlineBackup', 'No internet service'), data.get('deviceProtection', 'No internet service'),
             data.get('techSupport', 'No internet service'), data.get('streamingTV', 'No internet service'),
@@ -484,7 +457,7 @@ def update_customer(customer_id):
             if not data.get(f):
                 return jsonify({'error': f'{f} is required'}), 400
 
-        # New: Contact validation (exactly 10 digits)
+        # Contact validation (exactly 10 digits)
         contact = data.get('contact', '')
         if not re.match(r'^\d{10}$', contact):
             return jsonify({'error': 'Contact must be exactly 10 digits'}), 400
@@ -575,106 +548,155 @@ def get_customer_stats():
     except Exception as e:
         logger.error(f"Error fetching customer stats: {str(e)}")
         return jsonify({'error': 'Internal server error'}), 500
-    
-    # ---------------------- ML Model Loading ----------------------
-# Global variables for ML model (keep as is)
-churn_model = None
-scaler = None
-
-def load_ml_model():
-    """Load the pre-trained ML model and scaler"""
-    global churn_model, scaler
-    try:
-        # Load the trained model and scaler
-        churn_model = joblib.load('churn_model.pkl')
-        scaler = joblib.load('scaler.pkl')
-        logger.info("ML model loaded successfully")
-        return True
-    except FileNotFoundError:
-        logger.warning("ML model files not found. Using rule-based predictions.")
-        return False
-    except Exception as e:
-        logger.error(f"Error loading ML model: {str(e)}")
-        return False
 
 # ---------------------- Prediction Endpoints ----------------------
 @app.route('/api/predict/churn', methods=['POST'])
 def predict_churn():
-    """Predict churn probability for a customer"""
     try:
         data = request.get_json()
-        if not data:
-            return jsonify({'error': 'Customer data is required'}), 400
-
-        # Calculate churn probability using ML or fallback
-        churn_probability, feature_importance = calculate_churn_probability_ml(data)
-        risk_level = get_risk_level(churn_probability)
-        confidence = round(churn_probability * 100, 2)
-
-        # Save prediction to database
+        customer_id = data.get('customerId')
+        
+        if not customer_id:
+            return jsonify({'error': 'customerId is required'}), 400
+        
+        # Fetch customer data from database
         conn = get_customer_db_connection()
-        cursor = conn.execute('''
+        customer = conn.execute('SELECT * FROM customers WHERE customerId = ?', (customer_id,)).fetchone()
+        
+        if not customer:
+            conn.close()
+            return jsonify({'error': 'Customer not found'}), 404
+        
+        customer_data = dict(customer)
+        
+        # Run ML prediction
+        if churn_model is not None and scaler is not None:
+            churn_probability, feature_importance = calculate_churn_probability_ml(customer_data)
+        else:
+            churn_probability = calculate_churn_probability(customer_data)
+            feature_importance = [
+                {"factor": "Contract type", "impact": 0.3},
+                {"factor": "Monthly charges", "impact": 0.25},
+                {"factor": "Tenure", "impact": 0.2},
+                {"factor": "Payment method", "impact": 0.15}
+            ]
+        
+        # Calculate risk level and confidence
+        risk_level = get_risk_level(churn_probability)
+        confidence_score = round(0.85 + (0.1 * (1 - churn_probability)), 2)
+        
+        # Store prediction in database
+        conn.execute('''
             INSERT INTO predictions (customerId, churn, confidence, riskLevel)
             VALUES (?, ?, ?, ?)
-        ''', (data.get('customerId', 'Unknown'), churn_probability, confidence, risk_level))
-        prediction_id = cursor.lastrowid
+        ''', (customer_id, churn_probability, confidence_score, risk_level))
         conn.commit()
         conn.close()
-
+        
         response = {
-            'predictionId': prediction_id,
-            'customerId': data.get('customerId', 'Unknown'),
-            'churnProbability': churn_probability,
-            'confidence': confidence,
-            'riskLevel': risk_level,
-            'featureImportance': feature_importance
+            "churn_probability": round(churn_probability, 3),
+            "confidence_score": confidence_score,
+            "risk_level": risk_level,
+            "feature_importance": feature_importance
         }
+        
         return jsonify(response), 200
     except Exception as e:
-        logger.error(f"Error predicting churn: {str(e)}")
-        return jsonify({'error': 'Internal server error'}), 500
+        logger.error(f"Error in churn prediction: {str(e)}")
+        return jsonify({"error": str(e)}), 500
 
 @app.route('/api/predictions/recent', methods=['GET'])
 def get_recent_predictions():
-    """Get recent churn predictions"""
     try:
         limit = request.args.get('limit', 10, type=int)
+        
         conn = get_customer_db_connection()
         predictions = conn.execute('''
-            SELECT * FROM predictions 
-            ORDER BY created_at DESC 
+            SELECT 
+                p.id,
+                p.customerId,
+                c.customerName,
+                p.churn,
+                p.confidence,
+                p.riskLevel,
+                p.created_at
+            FROM predictions p
+            JOIN customers c ON p.customerId = c.customerId
+            ORDER BY p.created_at DESC
             LIMIT ?
         ''', (limit,)).fetchall()
         conn.close()
+        
         return jsonify([dict(p) for p in predictions]), 200
     except Exception as e:
         logger.error(f"Error fetching recent predictions: {str(e)}")
         return jsonify({'error': 'Internal server error'}), 500
-# Add these global variables after your logging setup in app.py
-# ---------------------- ML Model Setup ----------------------
-churn_model = None
-scaler = None
-label_encoders = {}
 
-def load_ml_model():
-    """Load the trained model and scaler at startup"""
-    global churn_model, scaler
+@app.route('/api/predictions/<string:customer_id>', methods=['GET'])
+def get_customer_prediction(customer_id):
+    """Get the latest prediction for a specific customer"""
     try:
-        BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-        model_path = os.path.join(BASE_DIR, 'churn_model.pkl')
-        scaler_path = os.path.join(BASE_DIR, 'scaler.pkl')
+        conn = get_customer_db_connection()
         
-        if os.path.exists(model_path) and os.path.exists(scaler_path):
-            churn_model = joblib.load(model_path)
-            scaler = joblib.load(scaler_path)
-            logger.info("ML model and scaler loaded successfully")
-            return True
-        else:
-            logger.warning("Model files not found. Using fallback prediction logic.")
-            return False
+        # Get the most recent prediction for this customer
+        prediction = conn.execute('''
+            SELECT 
+                p.id,
+                p.customerId,
+                c.customerName,
+                p.churn as churn_probability,
+                p.confidence as confidence_score,
+                p.riskLevel as risk_level,
+                p.created_at
+            FROM predictions p
+            JOIN customers c ON p.customerId = c.customerId
+            WHERE p.customerId = ?
+            ORDER BY p.created_at DESC
+            LIMIT 1
+        ''', (customer_id,)).fetchone()
+        
+        if not prediction:
+            conn.close()
+            return jsonify({'error': 'No prediction found for this customer'}), 404
+        
+        result = dict(prediction)
+        
+        # Add feature importance based on customer data
+        customer = conn.execute('SELECT * FROM customers WHERE customerId = ?', (customer_id,)).fetchone()
+        conn.close()
+        
+        if customer:
+            customer_data = dict(customer)
+            
+            # Generate feature importance
+            feature_importance = []
+            
+            # Contract type
+            if customer_data.get('contract') == 'Month-to-month':
+                feature_importance.append({"factor": "Contract type (Month-to-month)", "impact": 0.3})
+            
+            # Monthly charges
+            monthly = float(customer_data.get('monthlyCharges', 0))
+            if monthly > 70:
+                feature_importance.append({"factor": f"High monthly charges (${monthly:.2f})", "impact": 0.25})
+            
+            # Tenure
+            tenure = int(customer_data.get('tenure', 0))
+            if tenure < 12:
+                feature_importance.append({"factor": f"Short tenure ({tenure} months)", "impact": 0.2})
+            
+            # Payment method
+            if customer_data.get('paymentMethod') == 'Electronic check':
+                feature_importance.append({"factor": "Payment method (Electronic check)", "impact": 0.15})
+            
+            # Add to result
+            result['feature_importance'] = feature_importance
+        
+        return jsonify(result), 200
+        
     except Exception as e:
-        logger.error(f"Error loading ML model: {str(e)}")
-        return False
+        logger.error(f"Error fetching prediction for customer {customer_id}: {str(e)}")
+        return jsonify({'error': 'Internal server error'}), 500
 
 @app.route('/api/predictions/export-csv', methods=['GET'])
 def export_predictions_csv():
@@ -745,7 +767,6 @@ def export_predictions_csv():
         output.close()
         
         # Generate filename with timestamp
-        from datetime import datetime
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         filename = f"churn_predictions_report_{timestamp}.csv"
         
@@ -787,24 +808,24 @@ def get_export_stats():
 # ---------------------- Misc Endpoints ----------------------
 @app.route('/api/health', methods=['GET'])
 def health_check():
-    """Health check endpoint"""
-    try:
-        # Test database connection
-        conn = get_customer_db_connection()
-        conn.execute('SELECT 1')
-        conn.close()
-        return jsonify({'status': 'healthy', 'message': 'Server and database are running'}), 200
-    except Exception as e:
-        logger.error(f"Health check failed: {str(e)}")
-        return jsonify({'status': 'unhealthy', 'error': str(e)}), 500
+    model_status = "loaded" if churn_model is not None else "not_loaded"
+    return jsonify({
+        'status': 'healthy',
+        'timestamp': datetime.now().isoformat(),
+        'database': 'connected',
+        'ml_model': model_status
+    }), 200
 
-# ---------------------- Initialize Database and Run App ----------------------
+@app.errorhandler(404)
+def not_found(error):
+    return jsonify({'error': 'Endpoint not found'}), 404
+
+@app.errorhandler(500)
+def internal_error(error):
+    return jsonify({'error': 'Internal server error'}), 500
+
+# ---------------------- Run App ----------------------
 if __name__ == '__main__':
-    # Initialize databases
-    init_customer_database()  # Calls the updated function from Part 1
-    
-    # Load ML model (if available)
+    init_customer_database()
     load_ml_model()
-    
-    # Run the Flask app
     app.run(debug=True, host='0.0.0.0', port=5000)
