@@ -24,14 +24,73 @@ const CustomerForm = ({
   onClose,
   resetForm,
   formRef,
+  contactError,
+  setContactError,
+  nextCustomerId,
 }) => {
-  const handleInputChangeLocal = (e) => {
-    const { name, value, type, checked } = e.target;
-    // Allow only integers for numeric fields but allow empty string
-    if ((name === 'monthlyCharges' || name === 'totalCharges' || name === 'tenure') && value !== '') {
-      if (!/^\d*$/.test(value)) return; // ignore non-digit input
+ const handleInputChangeLocal = (e) => {
+  const { name, value, type, checked } = e.target;
+  // Allow only integers for numeric fields but allow empty string
+  if ((name === 'monthlyCharges' || name === 'totalCharges' || name === 'tenure') && value !== '') {
+    if (!/^\d*$/.test(value)) return; // ignore non-digit input
+  }
+
+  // Contact validation (10 digits only) - UPDATED: Allow any input, but show error if invalid
+  if (name === 'contact') {
+    // Optional: Still restrict to digits only if you want (remove the next 2 lines to allow letters/symbols)
+    if (!/^\d*$/.test(value)) return;  // Ignore non-digits (keeps it digit-only, but allows partial input)
+    
+    const isValid = /^\d{10}$/.test(value);  // Check if exactly 10 digits
+    setContactError(!isValid && value !== '');  // Show error if not empty and invalid
+    // REMOVED: if (!isValid && value !== '') return;  // Now allows partial/invalid input
+  }
+
+  // Auto-set monthlyCharges based on internetService (plan)
+  if (name === 'internetService') {
+    const planCharges = {
+      'No': 0,
+      'DSL': 50,
+      'Fiber optic': 70,
+    };
+    const predefinedCharge = planCharges[value] || 0;
+    setFormData((prev) => ({ 
+      ...prev, 
+      [name]: value,
+      monthlyCharges: predefinedCharge.toString(),
+    }));
+    // Recalculate totalCharges after setting monthly
+    const tenureNum = parseInt(formData.tenure) || 0;
+    const monthlyNum = predefinedCharge;
+    setFormData((prev) => ({ 
+      ...prev, 
+      totalCharges: (monthlyNum * tenureNum).toString() 
+    }));
+    return;
+  }
+
+  // Auto-calculate totalCharges when monthlyCharges or tenure changes
+  if (name === 'monthlyCharges' || name === 'tenure') {
+    const monthlyNum = name === 'monthlyCharges' ? (parseFloat(value) || 0) : (parseFloat(formData.monthlyCharges) || 0);
+    const tenureNum = name === 'tenure' ? (parseInt(value) || 0) : (parseInt(formData.tenure) || 0);
+    const total = (monthlyNum * tenureNum).toString();
+    setFormData((prev) => ({ 
+      ...prev, 
+      [name]: type === 'checkbox' ? checked : value,
+      totalCharges: total 
+    }));
+    return;
+  }
+
+  setFormData((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
+};
+
+  // Prevent form submit if contact invalid
+  const handleFormSubmit = (e) => {
+    if (contactError) {
+      e.preventDefault();
+      return;
     }
-    setFormData((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
+    handleSubmit(e);
   };
 
   return (
@@ -62,7 +121,8 @@ const CustomerForm = ({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-8 mt-6 text-indigo-900 ">
+        <form onSubmit={handleFormSubmit} className="space-y-8 mt-6 text-indigo-900 ">
+
           {/* Personal Information */}
           <section className="bg-indigo-100 rounded-xl p-6 shadow-sm border border-indigo-200 ">
             <div className="flex items-center gap-3 mb-6 ">
@@ -83,11 +143,11 @@ const CustomerForm = ({
                   id="customerId"
                   type="text"
                   name="customerId"
-                  value={formData.customerId}
-                  onChange={handleInputChangeLocal}
+                  value={isEdit ? formData.customerId : nextCustomerId || formData.customerId}
+                  disabled={true}
                   required
-                  className="w-full px-4 py-3 border border-indigo-300 rounded-xl bg-indigo-50  focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-200 transition-all"
-                  placeholder="Enter Customer ID"
+                  className="w-full px-4 py-3 border border-indigo-300 rounded-xl bg-indigo-50 cursor-not-allowed opacity-75 focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-200 transition-all"
+                  placeholder="Auto-generated"
                   autoComplete="off"
                   spellCheck={false}
                 />
@@ -120,20 +180,23 @@ const CustomerForm = ({
                   value={formData.contact}
                   onChange={handleInputChangeLocal}
                   required
-                  className="w-full px-4 py-3 border border-indigo-300 rounded-xl bg-indigo-50   focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-200 transition-all"
-                  placeholder="Enter Contact Number"
+                  className={`w-full px-4 py-3 border rounded-xl bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-200 transition-all ${contactError ? 'border-red-300 bg-red-50' : 'border-indigo-300'}`}
+                  placeholder="Enter 10-digit Contact Number"
                   autoComplete="off"
                   spellCheck={false}
+                  maxLength={10}
                 />
+                {contactError && <p className="text-red-600 text-xs mt-1">Contact must be exactly 10 digits.</p>}
               </div>
               <div>
                 <label className="block text-sm font-semibold mb-2 " htmlFor="gender">
-                  Gender
+                  Gender*
                 </label>
                 <select
                   id="gender"
                   name="gender"
                   value={formData.gender}
+                  required={true}
                   onChange={handleInputChangeLocal}
                   className="w-full px-4 py-3 border border-indigo-300 rounded-xl bg-indigo-50  focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-200 transition-all"
                 >
@@ -144,7 +207,7 @@ const CustomerForm = ({
               </div>
               <div>
                 <label className="block text-sm font-semibold mb-2 " htmlFor="tenure">
-                  Tenure (months)
+                  Tenure (months)*
                 </label>
                 <input
                   id="tenure"
@@ -156,6 +219,7 @@ const CustomerForm = ({
                   className="w-full px-4 py-3 border border-indigo-300 rounded-xl bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-200 transition-all"
                   placeholder="Enter Tenure"
                   autoComplete="off"
+                  required={true}
                 />
               </div>
               <div>
@@ -237,6 +301,7 @@ const CustomerForm = ({
                   id="multipleLines"
                   name="multipleLines"
                   value={formData.multipleLines}
+                  required={true}
                   onChange={handleInputChangeLocal}
                   className="w-full px-4 py-3 border border-green-200 rounded-xl bg-green-100 focus:outline-none focus:ring-2 focus:ring-green-400 focus:border-green-300 transition-all text-green-800"
                 >
@@ -265,13 +330,14 @@ const CustomerForm = ({
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 text-purple-800">
               <div>
                 <label className="block text-sm font-semibold mb-2 " htmlFor="internetService">
-                  Internet Service
+                  Internet Service*
                 </label>
                 <select
                   id="internetService"
                   name="internetService"
                   value={formData.internetService}
                   onChange={handleInputChangeLocal}
+                  required={true}
                   className="w-full px-4 py-3 border border-purple-200 rounded-xl bg-purple-100 focus:outline-none focus:ring-2 focus:ring-purple-300 focus:border-purple-200 transition-all "
                 >
                   <option value="Select" disabled>
@@ -333,16 +399,17 @@ const CustomerForm = ({
                   id="contract"
                   name="contract"
                   value={formData.contract}
+                  required={true}
                   onChange={handleInputChangeLocal}
                   className="w-full px-4 py-3 border border-orange-200 rounded-xl bg-orange-100 focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-200 transition-all"
-                  required={true}
+                  
                 >
                   <option value="Select" disabled>
                     Select
                   </option>
                   <option value="One year">One year</option>
                   <option value="Month-to-month">Month-to-month</option>
-                  <option value="Two year">Two year</option>
+                                    <option value="Two year">Two year</option>
                 </select>
               </div>
               <div>
@@ -372,17 +439,17 @@ const CustomerForm = ({
                 </label>
                 <input
                   id="monthlyCharges"
-                  type="number"
-                  min="0"
-                  step="1"
+                  type="text"
+                  readOnly={true}
                   name="monthlyCharges"
                   value={formData.monthlyCharges}
-                  onChange={handleInputChangeLocal}
-                  className="w-full px-4 py-3 border border-orange-200 rounded-xl bg-orange-100 focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-200 transition-all "
-                  placeholder="0"
+                  onChange={handleInputChangeLocal} // Still allows manual override if needed, but auto-sets primarily
+                  className="w-full px-4 py-3 border border-orange-200 rounded-xl bg-orange-100 cursor-not-allowed opacity-75 focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-200 transition-all "
+                  placeholder="Auto-calculated based on plan"
                   autoComplete="off"
                   required={true}
                 />
+                <p className="text-orange-600 text-xs mt-1">Auto-set based on Internet Service plan.</p>
               </div>
               <div>
                 <label className="block text-sm font-semibold mb-2" htmlFor="totalCharges">
@@ -390,17 +457,16 @@ const CustomerForm = ({
                 </label>
                 <input
                   id="totalCharges"
-                  type="number"
-                  min="0"
-                  step="1"
+                  type="text"
+                  readOnly={true}
                   name="totalCharges"
                   value={formData.totalCharges}
-                  onChange={handleInputChangeLocal}
-                  className="w-full px-4 py-3 border border-orange-200 rounded-xl bg-orange-100 focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-200 transition-all"
-                  placeholder="0"
+                  className="w-full px-4 py-3 border border-orange-200 rounded-xl bg-orange-100 cursor-not-allowed opacity-75 focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-200 transition-all"
+                  placeholder="Auto-calculated"
                   autoComplete="off"
                   required={true}
                 />
+                <p className="text-orange-600 text-xs mt-1">Calculated as Monthly Charges × Tenure (months).</p>
               </div>
               <div className="flex items-center ">
                 <label className="flex items-center p-4 bg-orange-100 rounded-xl border-2 border-transparent hover:border-orange-300 cursor-pointer transition-all ">
@@ -431,10 +497,10 @@ const CustomerForm = ({
             </button>
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || contactError}
               className={`px-8 py-3 bg-gradient-to-r from-indigo-500 to-indigo-700 text-white rounded-xl hover:from-indigo-600 hover:to-indigo-800 transition-all disabled:opacity-50 font-medium flex items-center gap-2 ${
                 loading ? 'cursor-wait' : ''
-              }`}
+              } ${contactError ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
               {loading ? (
                 <>
@@ -456,8 +522,9 @@ const CustomerForm = ({
 };
 
 // ----------------------
-// Main component
+// Main component (CustomerManagement) 
 // ----------------------
+
 const CustomerManagement = () => {
   const [customers, setCustomers] = useState([]);
   const [showAddForm, setShowAddForm] = useState(false);
@@ -473,6 +540,8 @@ const CustomerManagement = () => {
   const [deleteCustomerId, setDeleteCustomerId] = useState(null);
   const [searchClicked, setSearchClicked] = useState(false);
   const [highlightedCustomerId, setHighlightedCustomerId] = useState(null);
+  const [nextCustomerId, setNextCustomerId] = useState(''); // New: For auto-generated ID
+  const [contactError, setContactError] = useState(false); // New: For contact validation
 
   const searchBtnRef = useRef(null);
   const formRef = useRef(null);
@@ -549,6 +618,29 @@ const CustomerManagement = () => {
     }
   }, [highlightedCustomerId]);
 
+  // New: Fetch next auto-incremented Customer ID
+  const fetchNextCustomerId = async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/customers/next-id`);
+      if (response.ok) {
+        const data = await response.json();
+        setNextCustomerId(data.nextId);
+        // Temporarily set in formData for display (will be overridden in form if needed)
+        setFormData((prev) => ({ ...prev, customerId: data.nextId }));
+      } else {
+        console.error('Error fetching next ID');
+        showNotificationMessage('Error generating Customer ID', 'error');
+        setNextCustomerId('C001'); // Fallback
+        setFormData((prev) => ({ ...prev, customerId: 'C001' }));
+      }
+    } catch (error) {
+      console.error('Error fetching next ID:', error);
+      showNotificationMessage('Error generating Customer ID', 'error');
+      setNextCustomerId('C001'); // Fallback
+      setFormData((prev) => ({ ...prev, customerId: 'C001' }));
+    }
+  };
+
   const fetchCustomers = async () => {
     try {
       setLoading(true);
@@ -599,10 +691,16 @@ const CustomerManagement = () => {
       totalCharges: '',
       date: new Date().toISOString().split('T')[0],
     });
+    setContactError(false); // New: Reset contact error
+    setNextCustomerId(''); // New: Reset next ID
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (contactError) {
+      showNotificationMessage('Please fix the contact number before submitting.', 'error');
+      return;
+    }
     try {
       setLoading(true);
 
@@ -697,7 +795,16 @@ const CustomerManagement = () => {
       totalCharges: customer.totalCharges !== undefined ? customer.totalCharges.toString() : '',
       date: customer.date,
     });
+    setContactError(false); // New: Reset error on edit
+    setNextCustomerId(''); // New: No next ID needed for edit
     setShowEditForm(true);
+  };
+
+  // Updated: Handle Add form open - fetch next ID
+  const handleAddCustomer = async () => {
+    resetForm();
+    await fetchNextCustomerId(); // New: Fetch auto-ID before opening form
+    setShowAddForm(true);
   };
 
   const handleSearch = () => {
@@ -747,10 +854,10 @@ const CustomerManagement = () => {
 
       <main className="max-w-7xl mx-auto p-6 flex flex-col gap-8 dark:bg-gray-900 dark:text-white">
 
-        {/* Action Area */}
+        {/* Action Area - Updated: Use handleAddCustomer instead of direct setShowAddForm */}
         <section className="flex flex-col md:flex-row justify-between items-center gap-6 bg-indigo-100 rounded-2xl shadow-sm p-4 border border-indigo-200 dark:bg-gray-900 dark:text-white">
           <button
-            onClick={() => setShowAddForm(true)}
+            onClick={handleAddCustomer} // Updated: Calls handleAddCustomer to fetch ID
             className="bg-gradient-to-r from-indigo-500 to-indigo-700 text-white px-6 py-2 rounded-xl hover:from-indigo-600 hover:to-indigo-800 transition-all flex items-center gap-2 font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 dark:bg-gray-900 dark:text-white"
           >
             <Plus className="w-5 h-5 "  />
@@ -793,13 +900,11 @@ const CustomerManagement = () => {
               <p className=' dark:text-white'>Customer List</p>
             </h2>
           </header>
-    <div className="p-4 border-b border-indigo-200 dark:bg-gray-900 dark:text-white">
-        <div className="bg-indigo-50 text-indigo-800 px-4 py-2 rounded-lg shadow-sm inline-block font-semibold dark:bg-gray-900 dark:text-white">
-    Total Customers: {customers.length}
-      </div>
-      </div>
-
-
+          <div className="p-4 border-b border-indigo-200 dark:bg-gray-900 dark:text-white">
+            <div className="bg-indigo-50 text-indigo-800 px-4 py-2 rounded-lg shadow-sm inline-block font-semibold dark:bg-gray-900 dark:text-white">
+              Total Customers: {customers.length}
+            </div>
+          </div>
 
           {/* Customer Table or Loading / No Data */}
           {loading ? (
@@ -814,14 +919,14 @@ const CustomerManagement = () => {
               <p className="text-indigo-600 text-sm dark:bg-gray-900 dark:text-white">{searchId ? `No customers match "${searchId}"` : 'Add your first customer to get started'}</p>
               {searchId && (
                 <button
-                  onClick={() => {
-                    setSearchId('');
-                    setFilteredCustomers(customers);
-                  }}
-                  className="mt-4 px-4 py-2 bg-indigo-500 text-white rounded-xl hover:bg-indigo-600 transition-colors dark:bg-gray-900 dark:text-white"
-                >
-                  Clear Search
-                </button>
+                                    onClick={() => {
+                  setSearchId('');
+                  setFilteredCustomers(customers);
+                }}
+                className="mt-4 px-4 py-2 bg-indigo-500 text-white rounded-xl hover:bg-indigo-600 transition-colors dark:bg-gray-900 dark:text-white"
+              >
+                Clear Search
+              </button>
               )}
             </div>
           ) : (
@@ -907,7 +1012,7 @@ const CustomerManagement = () => {
           )}
         </section>
 
-        {/* Add / Edit Customer Form (modal) */}
+        {/* Add / Edit Customer Form (modal) - Updated: Pass new props */}
         {showAddForm && (
           <CustomerForm
             formRef={formRef}
@@ -918,6 +1023,9 @@ const CustomerManagement = () => {
             loading={loading}
             onClose={() => setShowAddForm(false)}
             resetForm={resetForm}
+            contactError={contactError}
+            setContactError={setContactError}
+            nextCustomerId={nextCustomerId}
           />
         )}
 
@@ -934,6 +1042,9 @@ const CustomerManagement = () => {
               setEditingCustomer(null);
             }}
             resetForm={resetForm}
+            contactError={contactError}
+            setContactError={setContactError}
+            nextCustomerId={nextCustomerId} // Ignored in edit mode
           />
         )}
 
@@ -971,7 +1082,7 @@ const CustomerManagement = () => {
                   : notificationType === 'error'
                   ? 'bg-red-200 border-red-400 text-red-800 dark:bg-gray-900 dark:text-white'
                   : 'bg-indigo-200 border-indigo-400 text-indigo-800 dark:bg-gray-900 dark:text-white'
-              }dark:bg-gray-900 dark:text-white`}
+              } dark:bg-gray-900 dark:text-white`}
             >
               {notificationType === 'success' && <CheckCircle className="w-5 h-5 text-green-700 dark:bg-gray-900 dark:text-white" />}
               {notificationType === 'error' && <XCircle className="w-5 h-5 text-red-700 dark:bg-gray-900 dark:text-white" />}

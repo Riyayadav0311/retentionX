@@ -1,6 +1,7 @@
 # model/train_model.py
 
 import pandas as pd
+from sklearn import logger
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.preprocessing import StandardScaler
@@ -9,12 +10,13 @@ import joblib
 import sys
 import os
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+from sklearn.preprocessing import LabelEncoder
 
 from utils.preprocess import clean_data
 
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_PATH = os.path.join(BASE_DIR, '..', 'data', 'telecom_churn.csv')
+DATA_PATH = r"C:\Users\vaishnavi gore\Documents\MP_Practical\main_churn_prediction\retentionX\dataset\telecom_churn.csv"
 
 # Load data
 df = pd.read_csv(DATA_PATH)

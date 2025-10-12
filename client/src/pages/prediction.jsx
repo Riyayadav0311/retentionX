@@ -31,30 +31,30 @@ export default function Prediction() {
         throw new Error(errorData.message || 'Failed to fetch customer data');
       }
 
-      const customerData = await customerResponse.json();
-      setCustomerData(customerData);
+      const fetchedCustomerData = await customerResponse.json();
+      setCustomerData(fetchedCustomerData);
 
-      // Step 2: Send customer ID to ML model for churn prediction
+      // Step 2: Send customer ID to ML model for churn prediction (FIXED)
       const predictionResponse = await fetch("http://127.0.0.1:5000/api/predict/churn", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ customerId: customerId })
+        body: JSON.stringify({ customerId: customerId }) // FIXED: Send customerId instead of entire customer data
       });
 
       if (!predictionResponse.ok) {
         const errorData = await predictionResponse.json();
-        throw new Error(errorData.message || 'Failed to generate prediction');
+        throw new Error(errorData.error || 'Failed to generate prediction');
       }
 
       const predictionData = await predictionResponse.json();
 
-      // Step 3: Format the prediction results
+      // Step 3: Format the prediction results (FIXED)
       const formattedPrediction = {
-        churnProbability: predictionData.churn_probability,
-        riskLevel: predictionData.risk_level,
-        confidenceScore: predictionData.confidence_score,
-        keyFactors: predictionData.feature_importance || [],
-        recommendations: generateRecommendations(predictionData, customerData)
+        churnProbability: predictionData.churn_probability, // FIXED: Match backend response
+        riskLevel: predictionData.risk_level, // FIXED: Match backend response
+        confidenceScore: predictionData.confidence_score, // FIXED: Match backend response
+        keyFactors: predictionData.feature_importance || [], // FIXED: Match backend response
+        recommendations: generateRecommendations(predictionData, fetchedCustomerData)
       };
 
       setPrediction(formattedPrediction);
@@ -71,7 +71,7 @@ export default function Prediction() {
   // Generate personalized recommendations based on prediction and customer data
   const generateRecommendations = (predictionData, customerData) => {
     const recommendations = [];
-    const probability = predictionData.churn_probability;
+    const probability = predictionData.churn_probability; // FIXED: Match backend response
 
     // High-risk customers (>70% churn probability)
     if (probability >= 0.7) {
@@ -340,7 +340,7 @@ export default function Prediction() {
           <div className="mt-8 bg-gray-800/30 backdrop-blur-sm border border-gray-700/50 rounded-xl p-6">
             <h3 className="text-lg font-semibold text-white mb-4">Sample Customer IDs for testing:</h3>
             <div className="flex flex-wrap gap-3">
-              {['C005', 'C001', 'C003', 'C005'].map((id) => (
+              {['C005', 'C001', 'C003', 'C002'].map((id) => (
                 <button
                   key={id}
                   onClick={() => setCustomerId(id)}
@@ -366,7 +366,7 @@ export default function Prediction() {
           </div>
         )}
       </div>
-    
+      <Footer />
     </div>
   );
 }
