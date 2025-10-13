@@ -346,7 +346,7 @@ export default function Dashboard() {
           
           {/* Risk Distribution Pie Chart */}
           <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-2xl p-6">
-            <h3 className="text-xl font-semibold text-white mb-4 flex items-center gap-2">
+            <h3 className="text-xl font-semibold !text-white mb-4 flex items-center gap-2">
               <Target className="w-5 h-5 text-green-400" />
               Customer Risk Distribution
             </h3>
@@ -371,7 +371,7 @@ export default function Dashboard() {
                   </Pie>
                   <Tooltip 
                     contentStyle={{ 
-                      backgroundColor: '#1F2937', 
+                      backgroundColor: '#f3f6faff', 
                       border: '1px solid #374151', 
                       borderRadius: '8px', 
                       color: '#fff' 
@@ -392,15 +392,15 @@ export default function Dashboard() {
             <div className="flex justify-center gap-4 mt-4">
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-                <span className="text-xs text-gray-400">Low (&lt;40%)</span>
+                <span className="text-xs text-white">Low (&lt;40%)</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
-                <span className="text-xs text-gray-400">Medium (40-70%)</span>
+                <span className="text-xs text-white">Medium (40-70%)</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 bg-red-500 rounded-full"></div>
-                <span className="text-xs text-gray-400">High (&gt;70%)</span>
+                <span className="text-xs text-white">High (&gt;70%)</span>
               </div>
             </div>
           </div>
