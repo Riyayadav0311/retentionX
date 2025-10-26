@@ -9,7 +9,7 @@ A machine learning web portal that predicts whether a telecom customer is likely
 
 ---
 
-## 🧠 Planned Tech Stack
+## 🧠  Tech Stack
 
 - **Frontend:** React , Streamlit
 - **Backend:** Flask (Python)
@@ -20,6 +20,6 @@ A machine learning web portal that predicts whether a telecom customer is likely
 
 ## ✅ Project Status
 
-> 🛠️ *Project just started. Currently setting up structure and user login.*
+> 🚀 Project Completed. The TelecomAnalytics portal is now live with full features including customer data management, integrated churn prediction using Random Forest, user authentication, and a responsive landing page built with ReactJS.
 
 ---
